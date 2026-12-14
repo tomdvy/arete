@@ -10,9 +10,7 @@ describe('parcours complet d’une séance', () => {
     expect(d.active?.exercises).toHaveLength(9)
     expect(d.active?.exercises[0].sets).toHaveLength(3) // semaine 1 : 3 séries
     d.active!.exercises.forEach((_, i) => {
-      d = A.updateSet(d, i, 0, { weightKg: 60, reps: 8 })
-      d = A.updateSet(d, i, 1, { weightKg: 60, reps: 8 })
-      d = A.updateSet(d, i, 2, { weightKg: 60, reps: 8 })
+      for (const j of [0, 1, 2]) d = A.updateSet(d, i, j, { weightKg: 60, reps: 8, done: true })
     })
     const first = A.finishWorkout(d, at('2027-01-04', 19))
     expect(first.result?.xp).toBe(100)
@@ -22,23 +20,25 @@ describe('parcours complet d’une séance', () => {
 
     // Séance A suivante : préremplie à la charge supérieure (haut de fourchette atteint au squat).
     d = A.startWorkout(d, 'A', false, at('2027-01-08', 18))
-    expect(d.active?.exercises[0].sets[0]).toEqual({ weightKg: 62.5, reps: 6 })
-    d = A.updateSet(d, 0, 0, { reps: 8 })
+    expect(d.active?.exercises[0].sets[0]).toEqual({ weightKg: 62.5, reps: 6, done: false })
+    d = A.updateSet(d, 0, 0, { reps: 8, done: true })
     const second = A.finishWorkout(d, at('2027-01-08', 19))
     expect(second.result?.records.some((r) => r.exerciseId === 'squat')).toBe(true)
   })
-  it('les séries à 0 répétition ne sont pas enregistrées, séance vide = annulée', () => {
+  it('seules les séries validées sont enregistrées, séance sans série validée = annulée', () => {
     let d = A.startWorkout(fresh(), 'B', true, at('2027-01-04'))
-    d = A.updateSet(d, 0, 0, { reps: 0 })
-    d.active!.exercises.forEach((ex, i) => ex.sets.forEach((_, j) => { d = A.updateSet(d, i, j, { reps: 0 }) }))
+    expect(A.finishWorkout(d, at('2027-01-04')).result).toBeNull()
+    d = A.toggleSetDone(d, 0, 0)
+    d = A.toggleSetDone(d, 1, 0)
+    d = A.toggleSetDone(d, 1, 0) // dé-validée
     const r = A.finishWorkout(d, at('2027-01-04'))
-    expect(r.result).toBeNull()
-    expect(r.data.workouts).toHaveLength(0)
+    expect(r.data.workouts[0].exercises).toHaveLength(1)
+    expect(r.data.workouts[0].exercises[0].sets[0]).not.toHaveProperty('done')
   })
   it('saisie sécurisée : arrondi au quart de kilo, pas de négatif', () => {
     let d = A.startWorkout(fresh(), 'A', false, at('2027-01-04'))
     d = A.updateSet(d, 0, 0, { weightKg: 61.13, reps: -3 })
-    expect(d.active?.exercises[0].sets[0]).toEqual({ weightKg: 61.25, reps: 0 })
+    expect(d.active?.exercises[0].sets[0]).toEqual({ weightKg: 61.25, reps: 0, done: false })
   })
   it('une pesée par jour, la dernière remplace', () => {
     let d = A.addWeight(fresh(), 55.24, '2027-01-04')
@@ -66,6 +66,7 @@ describe('tableau de bord', () => {
   })
   it('mardi : repos, prochaine séance mercredi (B après A)', () => {
     let d = A.startWorkout(fresh(), 'A', false, at('2027-01-04', 18))
+    d = A.toggleSetDone(d, 0, 0)
     d = A.finishWorkout(d, at('2027-01-04', 19)).data
     const t = todayPlan(d, at('2027-01-05', 8), '2027-01-05')
     expect(t.workout).toBeNull()

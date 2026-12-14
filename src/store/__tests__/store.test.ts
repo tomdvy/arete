@@ -34,6 +34,7 @@ describe('store persistant', () => {
     expect(st.data.lastOpenedAt).toBe(new Date(2027, 0, 5).getTime())
   })
   it('terminer une séance via le store', () => {
+    useStore.getState().apply((d) => A.toggleSetDone(d, 0, 0))
     const r = useStore.getState().finishWorkout(new Date(2027, 0, 4, 19))
     expect(r?.xp).toBeGreaterThan(0)
     expect(useStore.getState().data.workouts).toHaveLength(1)

@@ -197,6 +197,17 @@ export interface QuoteRotation {
   contextual: Record<string, number>
 }
 
+/** Série de la séance en cours : préremplie, puis validée par Tom. */
+export interface ActiveSet extends SetLog {
+  done: boolean
+}
+
+export interface ActiveExercise {
+  exerciseId: string
+  alternative?: string
+  sets: ActiveSet[]
+}
+
 /** Séance en cours, sauvegardée pour survivre à une fermeture de l'app. */
 export interface ActiveWorkout {
   type: SessionType
@@ -204,7 +215,7 @@ export interface ActiveWorkout {
   startedAt: number
   /** Index de l'exercice affiché. */
   current: number
-  exercises: ExerciseLog[]
+  exercises: ActiveExercise[]
   /** Fin du repos en cours (horodatage), null si aucun repos. */
   restEndsAt: number | null
 }

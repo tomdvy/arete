@@ -7,7 +7,7 @@ import { earnedBadges } from './badges'
 import { today as todayISO, weekStart } from './dates'
 import { buildSession } from './program'
 import { effectiveWeek, isDeload, lastPerformance, prefillSets, recordsOfWorkout, type PersonalRecord } from './progression'
-import type { ActiveWorkout, AppData, DailyChecklist, ISODate, PlannedSession, Profile, SessionType, SetLog, Settings, WeekSchedule } from './types'
+import type { ActiveSet, ActiveWorkout, AppData, DailyChecklist, ISODate, PlannedSession, Profile, SessionType, Settings, WeekSchedule } from './types'
 import { emptySchedule, planFromData } from './planner'
 import { computeXP, rankState, trialStats, type Tier } from './xp'
 
@@ -30,7 +30,7 @@ export function startWorkout(data: AppData, type: SessionType, busy: boolean, no
     restEndsAt: null,
     exercises: buildSession(type, week, busy).map(({ exercise, sets }) => ({
       exerciseId: exercise.id,
-      sets: prefillSets(lastPerformance(data, exercise.id)?.sets, exercise, sets, deload),
+      sets: prefillSets(lastPerformance(data, exercise.id)?.sets, exercise, sets, deload).map((s) => ({ ...s, done: false })),
     })),
   }
   return { ...data, active }
@@ -40,7 +40,7 @@ function withActive(data: AppData, fn: (a: ActiveWorkout) => ActiveWorkout): App
   return data.active ? { ...data, active: fn(data.active) } : data
 }
 
-export function updateSet(data: AppData, exIndex: number, setIndex: number, patch: Partial<SetLog>): AppData {
+export function updateSet(data: AppData, exIndex: number, setIndex: number, patch: Partial<ActiveSet>): AppData {
   return withActive(data, (a) => ({
     ...a,
     exercises: a.exercises.map((ex, i) => i !== exIndex ? ex : {
@@ -50,11 +50,18 @@ export function updateSet(data: AppData, exIndex: number, setIndex: number, patc
   }))
 }
 
-function sanitizeSet(s: SetLog): SetLog {
+function sanitizeSet(s: ActiveSet): ActiveSet {
   return {
     weightKg: Math.max(0, Math.round(s.weightKg * 4) / 4),
     reps: Math.max(0, Math.min(100, Math.round(s.reps))),
+    done: s.done,
   }
+}
+
+/** Valide (ou dé-valide) une série. */
+export function toggleSetDone(data: AppData, exIndex: number, setIndex: number): AppData {
+  const s = data.active?.exercises[exIndex]?.sets[setIndex]
+  return s ? updateSet(data, exIndex, setIndex, { done: !s.done }) : data
 }
 
 export function addSet(data: AppData, exIndex: number): AppData {
@@ -62,7 +69,7 @@ export function addSet(data: AppData, exIndex: number): AppData {
     ...a,
     exercises: a.exercises.map((ex, i) => i !== exIndex ? ex : {
       ...ex,
-      sets: [...ex.sets, ex.sets[ex.sets.length - 1] ?? { weightKg: 0, reps: 0 }],
+      sets: [...ex.sets, { ...(ex.sets[ex.sets.length - 1] ?? { weightKg: 0, reps: 0 }), done: false }],
     }),
   }))
 }
@@ -108,14 +115,18 @@ export interface WorkoutResult {
 }
 
 /**
- * Termine la séance : ne garde que les séries réellement faites (reps > 0),
+ * Termine la séance : ne garde que les séries VALIDÉES avec des répétitions,
  * calcule l'XP gagnée, les records, les badges et le changement de rang.
  */
 export function finishWorkout(data: AppData, now: Date): { data: AppData; result: WorkoutResult | null } {
   const a = data.active
   if (!a) return { data, result: null }
   const exercises = a.exercises
-    .map((ex) => ({ ...ex, sets: ex.sets.filter((s) => s.reps > 0) }))
+    .map((ex) => ({
+      exerciseId: ex.exerciseId,
+      ...(ex.alternative ? { alternative: ex.alternative } : {}),
+      sets: ex.sets.filter((s) => s.done && s.reps > 0).map(({ weightKg, reps }) => ({ weightKg, reps })),
+    }))
     .filter((ex) => ex.sets.length > 0)
   if (exercises.length === 0) return { data: { ...data, active: null }, result: null }
 

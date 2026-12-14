@@ -1,10 +1,33 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@fontsource/cinzel/500.css'
+import '@fontsource/cinzel/600.css'
+import '@fontsource/cinzel/700.css'
+import '@fontsource/cormorant-garamond/500-italic.css'
+import '@fontsource-variable/inter/index.css'
+import './styles/tokens.css'
+import './styles/base.css'
+import './styles/components.css'
 import App from './App'
-import './index.css'
+import { AppErrorBoundary } from './ui/ErrorBoundary'
+
+// Outils de développement : __arete.seed() charge des données de démonstration.
+if (import.meta.env.DEV) {
+  void Promise.all([import('./dev/seed'), import('./store/useStore'), import('./store/ui')]).then(([seed, store, ui]) => {
+    Object.assign(window, {
+      __arete: {
+        seed: (weeks?: number) => store.useStore.getState().importData(seed.seedData(weeks)),
+        store: store.useStore,
+        ui: ui.useUI,
+      },
+    })
+  })
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <AppErrorBoundary>
+      <App />
+    </AppErrorBoundary>
   </StrictMode>,
 )

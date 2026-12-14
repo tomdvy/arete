@@ -94,7 +94,7 @@ export function SettingsModal() {
                 <div className="tiny faint">{r.id === 'workout' ? 'Uniquement les jours de match' : r.days.map((d) => DAY_SHORT[d]).join(' · ')}</div>
               </div>
               <div className="row">
-                <input type="time" className="input" style={{ width: 110 }} value={r.time} onChange={(e) => setReminder(r.id, { time: e.target.value })} aria-label={`Heure : ${REMINDER_LABEL[r.id].title}`} />
+                <input type="time" className="input" style={{ width: 128 }} value={r.time} onChange={(e) => setReminder(r.id, { time: e.target.value })} aria-label={`Heure : ${REMINDER_LABEL[r.id].title}`} />
                 <Switch on={r.enabled} label={REMINDER_LABEL[r.id].title} onChange={async (v) => {
                   if (v) {
                     const perm = await requestPermission()

@@ -32,10 +32,7 @@ export function Sidebar() {
   return (
     <nav className="sidebar" aria-label="Navigation principale">
       <div className="brand">
-        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
-          <path d="M16 2 L29 9 L29 23 L16 30 L3 23 L3 9 Z" fill="none" stroke="var(--accent)" strokeWidth="1.6" />
-          <path d="M9.5 21 L16 9 L22.5 21" fill="none" stroke="var(--text)" strokeWidth="2.6" strokeLinecap="square" />
-        </svg>
+        <img src={`${import.meta.env.BASE_URL}favicon.svg`} width={30} height={30} alt="" aria-hidden="true" />
         <div>
           <div className="brand-name">Arétè</div>
           <div className="brand-sub">muscu classée</div>

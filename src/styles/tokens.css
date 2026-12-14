@@ -58,7 +58,7 @@
   --glow-gold: 0 0 0 1px rgba(212, 175, 99, 0.5), 0 8px 30px -6px rgba(212, 175, 99, 0.45);
 
   /* Typographie */
-  --font-display: 'Arete Digits', 'Cinzel', 'Trajan Pro', Georgia, serif;
+  --font-display: 'Arete Digits', 'Cinzel', 'EB Garamond', 'Trajan Pro', Georgia, serif;
   --font-quote: 'Cormorant Garamond', Georgia, serif;
   --font-ui: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
 

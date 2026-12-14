@@ -23,7 +23,9 @@
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(11, 10, 9, 0.55) 0%, rgba(11, 10, 9, 0) 18%),
+    linear-gradient(180deg, rgba(11, 10, 9, 0.55) 0%, rgba(11, 10, 9, 0) 14%),
+    /* Bande douce derrière le titre de l'écran (lisibilité sur les flammes et le marbre). */
+    linear-gradient(180deg, rgba(11, 10, 9, 0) 17%, rgba(11, 10, 9, 0.5) 26%, rgba(11, 10, 9, 0.42) 36%, rgba(11, 10, 9, 0) 46%),
     linear-gradient(0deg, rgba(11, 10, 9, 0.92) 0%, rgba(11, 10, 9, 0.35) 45%, rgba(11, 10, 9, 0) 70%);
 }
 

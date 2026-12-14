@@ -8,6 +8,10 @@
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { useEffect, useRef } from 'react'
 import { FxLayer } from './fx/FxLayer'
+import { MiniPr } from './fx/MiniPr'
+import { useFxWatcher } from './fx/useFxWatcher'
+import { useDerived } from './hooks/useDerived'
+import { useReducedMotion } from './hooks/useReducedMotion'
 import { useShortcuts } from './hooks/useShortcuts'
 import { startReminderLoop } from './lib/notifications'
 import { requestPersistence } from './store/storage'
@@ -34,20 +38,16 @@ const SCREENS: Record<Tab, () => React.JSX.Element> = {
   trophies: Trophies,
 }
 
-/** « Mouvement réduit » : réglage de l'app, ou celui du Mac en mode automatique. */
-function useReducedMotion(): boolean {
-  const pref = useStore((s) => s.data.settings.motion)
-  const media = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
-  return pref === 'reduced' || (pref === 'auto' && media)
-}
-
 export default function App() {
   const hydrated = useStore((s) => s.hydrated)
   const open = useStore((s) => s.open)
   const tab = useUI((s) => s.tab)
   const scroller = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
+  const derived = useDerived()
   useShortcuts()
+  // Gains, pertes, promotions, séries, paliers : mis en file d'animations.
+  useFxWatcher(derived)
 
   // Ouverture : phrase du jour, planning auto, rappels, stockage persistant.
   useEffect(() => {
@@ -115,6 +115,7 @@ export default function App() {
         <BadgeModal />
         <CommandPalette />
         <ShortcutsModal />
+        <MiniPr />
         <FxLayer />
         <Toasts />
       </div>

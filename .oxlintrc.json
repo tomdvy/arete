@@ -7,6 +7,14 @@
   },
   "overrides": [
     {
+      // Animations : passer (`skip`) fait sauter la séquence à son état final,
+      // ce qui se fait dans l'effet qui pilote la séquence (voulu, sans boucle).
+      "files": ["src/fx/**"],
+      "rules": {
+        "react/set-state-in-effect": "off"
+      }
+    },
+    {
       // Feuilles qui se réinitialisent à l'ouverture : un setState dans un effet
       // déclenché par `open` est voulu (et ne boucle pas).
       "files": ["src/screens/**"],

@@ -74,8 +74,10 @@ export function Balance() {
   }
 
   const validate = () => {
+    const before = useStore.getState().data.badges
     apply((x) => A.validateStage(x, stageNo, d.date))
-    pushFx({ kind: 'stage', stage: stageNo })
+    const won = Object.keys(useStore.getState().data.badges).filter((id) => !before[id])
+    pushFx({ kind: 'stage', stage: stageNo }, ...(won.length ? [{ kind: 'badges' as const, ids: won }] : []))
   }
 
   // Espace : démarrer / arrêter une tenue (hors saisie, hors fenêtre).

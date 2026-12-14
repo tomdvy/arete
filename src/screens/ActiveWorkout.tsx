@@ -20,6 +20,8 @@ import { effectiveWeek, isDeload, lastPerformance, suggestLoad } from '../core/p
 import type { ActiveSet, ActiveWorkout as ActiveWorkoutT } from '../core/types'
 import { isTyping } from '../hooks/useShortcuts'
 import { haptic, sound } from '../lib/feedback'
+import { matchEndFx, takeEloFrames } from '../fx/sequence'
+import { regularity } from '../core/streak'
 import { notifyNow } from '../lib/notifications'
 import { useStore } from '../store/useStore'
 import { useUI } from '../store/ui'
@@ -116,8 +118,13 @@ function MatchBody({ a }: { a: ActiveWorkoutT }) {
   const end = () => {
     const result = finish()
     setWorkoutOpen(false)
-    if (result) pushFx({ kind: 'matchEnd', result, frames: [], streak: 0 })
-    else toast('Aucune série validée : match annulé', 'info')
+    if (!result) {
+      toast('Aucune série validée : match annulé', 'info')
+      return
+    }
+    // Ce que la victoire a changé au classement (et peut-être une promotion).
+    const frames = takeEloFrames(date)
+    pushFx(...matchEndFx(result, frames, regularity(useStore.getState().data, date).current))
   }
 
   const prev = () => idx > 0 && apply((d) => A.goToExercise(d, idx - 1))

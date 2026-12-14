@@ -1,0 +1,696 @@
+/*
+ * Animations de récompense : couche plein écran, jauge de PR, victoire,
+ * promotion, rétrogradation, trophées, flamme, sceau, petit gain.
+ * Les mouvements eux-mêmes sont pilotés par motion (JS) ; ici, la mise en
+ * page, les textures et quelques boucles CSS (rayons, lignes de vitesse).
+ */
+
+.fx-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.fx-layer > * {
+  cursor: default;
+}
+
+/* Lignes de vitesse manga, qui tournent très lentement */
+.speed-lines {
+  position: absolute;
+  inset: -30%;
+  pointer-events: none;
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(240, 232, 222, 0.05) 0deg 0.5deg, transparent 0.5deg 5deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 16%, #000 55%);
+  mask-image: radial-gradient(circle, transparent 16%, #000 55%);
+  animation: spin 90s linear infinite;
+}
+.reduced .speed-lines {
+  animation: none;
+}
+
+/* Flash blanc (impact) */
+.fx-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 42%, #fff, rgba(255, 255, 255, 0.6) 40%, rgba(255, 255, 255, 0.2));
+}
+.fx-flash.soft {
+  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.5), transparent 60%);
+}
+
+/* Panneau central commun */
+.fx-panel {
+  position: relative;
+  width: min(640px, calc(100vw - 64px));
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 32px 36px 28px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(26, 24, 25, 0.96), rgba(13, 12, 13, 0.96));
+  box-shadow: inset 0 0 0 1px var(--line-2), 0 30px 80px rgba(0, 0, 0, 0.6);
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+}
+.fx-panel.wide {
+  width: min(1240px, calc(100vw - 64px));
+}
+.fx-panel.is-loss {
+  box-shadow: inset 0 0 0 1px rgba(255, 84, 112, 0.35), 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+.fx-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 58px;
+  line-height: 1;
+  text-shadow: 0 0 26px rgba(246, 241, 232, 0.25);
+}
+.fx-net {
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 700;
+  text-shadow: 0 0 18px currentColor;
+}
+.fx-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 8px;
+}
+.fx-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  font-weight: 600;
+  color: var(--text);
+  background: rgba(139, 226, 122, 0.08);
+  box-shadow: inset 3px 0 0 var(--win), inset 0 0 0 1px rgba(139, 226, 122, 0.2);
+}
+.fx-hint svg {
+  color: var(--win);
+  flex: none;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Jauge de PR                                                               */
+/* ------------------------------------------------------------------------ */
+
+.prm {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  width: 100%;
+  text-align: left;
+}
+.prm-emblem {
+  flex: none;
+  filter: drop-shadow(0 0 24px color-mix(in srgb, var(--rank) 45%, transparent));
+}
+.prm-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.prm-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.prm-tier {
+  font-family: var(--font-goth);
+  font-weight: 800;
+  font-size: 34px;
+  line-height: 1;
+  color: var(--rank);
+  text-shadow: 0 0 20px color-mix(in srgb, var(--rank) 40%, transparent);
+}
+.prm-pr {
+  color: var(--text-3);
+  font-size: 13px;
+}
+.prm-pr b {
+  color: var(--text);
+  font-size: 22px;
+}
+.prm-track {
+  position: relative;
+  height: 18px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  overflow: hidden;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+}
+.prm-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--rank) 55%, #000), var(--rank));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--rank) 60%, transparent);
+}
+.prm-ghost {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.prm-ghost.win {
+  background: rgba(246, 241, 232, 0.85);
+  box-shadow: 0 0 16px rgba(246, 241, 232, 0.8);
+}
+.prm-ghost.loss {
+  background: repeating-linear-gradient(-45deg, var(--loss) 0 6px, #a1182d 6px 10px);
+}
+.prm-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+}
+.prm-ticks {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  pointer-events: none;
+}
+.prm-ticks i {
+  border-right: 1px solid rgba(7, 7, 7, 0.7);
+}
+.prm-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 34px;
+}
+.prm-delta {
+  font-size: 28px;
+  font-weight: 700;
+  text-shadow: 0 0 16px currentColor;
+}
+.prm-label {
+  color: var(--text-2);
+  font-size: 13.5px;
+}
+.prm-shield {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 4px 10px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.fx-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  text-align: left;
+}
+.fx-steps li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+}
+.fx-steps li > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.fx-streak {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 16px;
+  text-align: left;
+  background: rgba(255, 106, 61, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(255, 106, 61, 0.25);
+}
+.fx-streak-n {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+}
+.fx-streak-n b {
+  font-size: 24px;
+  color: var(--warn);
+}
+.fx-series {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--gold-soft);
+  box-shadow: inset 0 0 0 1px rgba(230, 180, 90, 0.3);
+}
+.promo-trial {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.promo-trial.ok {
+  color: var(--text);
+}
+
+/* ------------------------------------------------------------------------ */
+/* Fin de match                                                              */
+/* ------------------------------------------------------------------------ */
+
+.me {
+  position: relative;
+  /* Marges larges : le conteneur défile, et ne doit pas rogner la lueur du titre */
+  width: min(1260px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 48px 44px;
+}
+.me-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 36px;
+  flex-wrap: wrap;
+}
+.me-title {
+  font-size: 150px;
+  line-height: 0.82;
+  color: var(--ink);
+  text-shadow: 0 0 30px var(--ink-glow), 0 0 80px rgba(var(--accent-rgb), 0.5);
+}
+.me-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 10px;
+}
+.me-stats {
+  display: flex;
+  gap: 28px;
+}
+.me-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.me-stats b {
+  font-size: 24px;
+}
+.me-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.me-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.me-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 22px;
+  background: rgba(19, 18, 19, 0.92);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+.me-net {
+  font-size: 30px;
+  text-shadow: 0 0 16px currentColor;
+}
+.me-streak {
+  flex-direction: row;
+  align-items: center;
+}
+.me-mvp {
+  flex-direction: row;
+  align-items: center;
+  gap: 18px;
+  box-shadow: inset 0 0 0 1px rgba(230, 180, 90, 0.4);
+  background: linear-gradient(110deg, rgba(230, 180, 90, 0.12), transparent 60%), rgba(19, 18, 19, 0.92);
+}
+.me-mvp-tag {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.08em;
+  color: #1a1206;
+  background: linear-gradient(160deg, #ffe2a6, var(--gold) 50%, var(--gold-2));
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.me-mvp-name {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.record-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  background: linear-gradient(90deg, rgba(230, 180, 90, 0.22), rgba(230, 180, 90, 0.04) 70%);
+  box-shadow: inset 4px 0 0 var(--gold);
+}
+.record-tag {
+  flex: none;
+  padding: 3px 8px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #1a1206;
+  background: var(--gold);
+}
+.record-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.record-vals s {
+  color: var(--text-3);
+}
+.record-vals b {
+  color: var(--gold);
+}
+.me-quote {
+  margin: 6px 0 0;
+  padding: 0 0 0 16px;
+  border-left: 2px solid var(--accent);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.me-quote footer {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.me-quote footer b {
+  font-family: var(--font-display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+.me > .fx-actions {
+  align-self: flex-start;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Promotion                                                                 */
+/* ------------------------------------------------------------------------ */
+
+.promo-fx {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  text-align: center;
+}
+.promo-stage {
+  position: relative;
+  width: 300px;
+  height: 300px;
+  display: grid;
+  place-items: center;
+}
+.promo-old,
+.promo-new,
+.promo-shard {
+  position: absolute;
+  display: grid;
+  place-items: center;
+}
+.promo-new {
+  filter: drop-shadow(0 0 40px color-mix(in srgb, var(--rank) 70%, transparent));
+}
+.promo-rays {
+  position: absolute;
+  inset: -260px;
+  background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--rank) 30%, transparent) 0deg 4deg, transparent 4deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 10%, transparent 62%);
+  mask-image: radial-gradient(circle, #000 10%, transparent 62%);
+  animation: spin 14s linear infinite;
+}
+.embers {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+.promo-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 560px;
+}
+.promo-name {
+  font-size: 110px;
+  line-height: 0.95;
+  color: var(--rank);
+  text-shadow: 0 0 40px color-mix(in srgb, var(--rank) 50%, transparent);
+}
+
+/* ------------------------------------------------------------------------ */
+/* Rétrogradation, flamme, poids, sceau, niveau                              */
+/* ------------------------------------------------------------------------ */
+
+.demo-emblems {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+.streak-out {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 130px;
+}
+.smoke {
+  position: absolute;
+  top: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(185, 178, 168, 0.5), transparent 70%);
+}
+.weight-big {
+  font-size: 120px;
+  line-height: 0.9;
+  color: var(--gold);
+  text-shadow: 0 0 40px rgba(230, 180, 90, 0.45);
+}
+.weight-track {
+  position: relative;
+  width: 100%;
+  height: 16px;
+  margin: 8px 0 28px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.weight-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-2), var(--gold));
+  box-shadow: 0 0 18px rgba(230, 180, 90, 0.6);
+}
+.weight-mark {
+  position: absolute;
+  top: 22px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--text-3);
+}
+.weight-mark i {
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  box-shadow: inset 0 0 0 1.5px var(--line-3);
+}
+.weight-mark.on {
+  color: var(--gold);
+}
+.weight-mark.on i {
+  background: var(--gold);
+}
+.seal-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  cursor: pointer;
+}
+.seal {
+  color: var(--accent);
+  filter: drop-shadow(0 0 24px var(--accent-glow));
+}
+.seal-title {
+  font-size: 54px;
+  line-height: 1;
+}
+.stage-node {
+  display: grid;
+  place-items: center;
+  padding: 6px;
+}
+.stage-hex {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 120px;
+  height: 120px;
+  background: var(--surface-3);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.stage-hex-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #ffe2a6, var(--gold) 50%, var(--gold-2));
+}
+.stage-hex span {
+  position: relative;
+  font-size: 56px;
+  color: #1a1206;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Cartes de trophée retournées                                              */
+/* ------------------------------------------------------------------------ */
+
+.flip-row {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.flip {
+  perspective: 1200px;
+}
+.flip-inner {
+  position: relative;
+  transform-style: preserve-3d;
+}
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.flip-back {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transform: rotateY(180deg);
+  background:
+    radial-gradient(circle, rgba(var(--accent-rgb), 0.35) 1px, transparent 1.5px) 0 0 / 8px 8px,
+    linear-gradient(160deg, #2a0a10, #0d0c0d);
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.5);
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+}
+.flip-back span {
+  font-size: 110px;
+  color: var(--accent);
+  text-shadow: 0 0 30px var(--accent-glow);
+}
+
+/* ------------------------------------------------------------------------ */
+/* Petit gain non bloquant                                                   */
+/* ------------------------------------------------------------------------ */
+
+.mini-pr-zone {
+  position: fixed;
+  left: calc(var(--sidebar) + 28px);
+  bottom: 24px;
+  z-index: 70;
+  pointer-events: none;
+}
+.mini-pr {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 340px;
+  padding: 12px 16px;
+  background: rgba(19, 18, 19, 0.96);
+  box-shadow: inset 0 0 0 1px var(--line-2), inset 3px 0 0 var(--win), 0 16px 40px rgba(0, 0, 0, 0.5);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+.mini-pr.is-loss {
+  box-shadow: inset 0 0 0 1px var(--line-2), inset 3px 0 0 var(--loss), 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+.mini-pr-delta {
+  font-size: 22px;
+  white-space: nowrap;
+  text-shadow: 0 0 14px currentColor;
+}
+.mini-pr-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.mini-pr-track {
+  height: 6px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.mini-pr-track i {
+  display: block;
+  height: 100%;
+  background: var(--rank);
+  box-shadow: 0 0 10px var(--rank);
+}
+@media (max-width: 900px) {
+  .mini-pr-zone { left: 96px; }
+  .me-grid { grid-template-columns: 1fr; }
+  .me-title { font-size: 100px; }
+}

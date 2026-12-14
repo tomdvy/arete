@@ -3,6 +3,7 @@
  * proposition de replanification après un match manqué.
  */
 import { motion } from 'motion/react'
+import { useId } from 'react'
 import { addDays } from '../core/dates'
 import { eloHistory } from '../core/elo'
 import { useDerived, type Derived } from '../hooks/useDerived'
@@ -86,6 +87,8 @@ export function EloSpark({ d, days = 56 }: { d: Derived; days?: number }) {
 export function Flame({ streak, size = 44 }: { streak: number; size?: number }) {
   const heat = Math.min(streak / 12, 1)
   const lit = streak > 0
+  // Identifiant propre à chaque flamme : sinon toutes partagent le premier dégradé de la page.
+  const gid = `flame-${useId().replace(/:/g, '')}`
   return (
     <motion.svg
       width={size}
@@ -97,13 +100,13 @@ export function Flame({ streak, size = 44 }: { streak: number; size?: number }) 
       transition={{ duration: 1.6 - heat * 0.6, repeat: Infinity, ease: 'easeInOut' }}
     >
       <defs>
-        <linearGradient id="flame-g" x1="0" y1="1" x2="0" y2="0">
+        <linearGradient id={gid} x1="0" y1="1" x2="0" y2="0">
           <stop offset="0" stopColor={lit ? '#e0233f' : '#2e2a2a'} />
           <stop offset="0.6" stopColor={lit ? '#ff6a3d' : '#3b3636'} />
           <stop offset="1" stopColor={lit ? '#ffe2b0' : '#5f5a55'} />
         </linearGradient>
       </defs>
-      <path d="M24 45c8.5 0 14-5.6 14-13.2 0-8.4-6.9-13.6-9.3-22.3-5 3.6-7.4 8.7-7.1 13.6-2.8-1.3-4.6-3.9-5-6.7C12.4 19.8 10 24.6 10 31.8 10 39.4 15.5 45 24 45Z" fill="url(#flame-g)" />
+      <path d="M24 45c8.5 0 14-5.6 14-13.2 0-8.4-6.9-13.6-9.3-22.3-5 3.6-7.4 8.7-7.1 13.6-2.8-1.3-4.6-3.9-5-6.7C12.4 19.8 10 24.6 10 31.8 10 39.4 15.5 45 24 45Z" fill={`url(#${gid})`} />
       {lit && <path d="M24 44c4 0 6.6-2.6 6.6-6.2 0-4-3.3-6.4-4.4-10.5-2.3 1.7-3.4 4-3.3 6.3-1.3-.6-2.1-1.8-2.3-3.1-1.6 2.3-2.6 4.4-2.6 7.3 0 3.6 2.6 6.2 6 6.2Z" fill="#fff6dc" opacity={0.5 + heat * 0.4} />}
     </motion.svg>
   )

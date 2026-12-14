@@ -9,7 +9,8 @@
     {
       // Animations : passer (`skip`) fait sauter la séquence à son état final,
       // ce qui se fait dans l'effet qui pilote la séquence (voulu, sans boucle).
-      "files": ["src/fx/**"],
+      // Même chose pour l'interpolation des poses de l'avatar.
+      "files": ["src/fx/**", "src/game/**"],
       "rules": {
         "react/set-state-in-effect": "off"
       }

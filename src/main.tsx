@@ -15,6 +15,7 @@ import './styles/base.css'
 import './styles/components.css'
 import './styles/screens.css'
 import './styles/fx.css'
+import './styles/game.css'
 import './styles/gothic.css'
 import App from './App'
 import { AppErrorBoundary } from './ui/ErrorBoundary'
@@ -32,10 +33,15 @@ if (import.meta.env.DEV) {
   })
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <AppErrorBoundary>
-      <App />
-    </AppErrorBoundary>
-  </StrictMode>,
-)
+const root = createRoot(document.getElementById('root')!)
+if (import.meta.env.DEV && location.search.includes('lab')) {
+  void import('./dev/AvatarLab').then(({ AvatarLab }) => root.render(<AvatarLab />))
+} else {
+  root.render(
+    <StrictMode>
+      <AppErrorBoundary>
+        <App />
+      </AppErrorBoundary>
+    </StrictMode>,
+  )
+}

@@ -175,6 +175,7 @@ function PaletteBody() {
         ? { id: 'resume', label: `Reprendre le match ${modeLabel(data.active.type)}`, group: 'Match', icon: 'play', run: go(() => ui.setWorkoutOpen(true)) }
         : { id: 'lobby', label: 'Lancer un match', group: 'Match', icon: 'play', hint: 'L', run: () => ui.openModal({ id: 'lobby' }) },
       { id: 'weigh', label: 'Me peser', group: 'Saisie rapide', icon: 'scale', hint: 'P', run: () => ui.openModal({ id: 'weigh' }) },
+      { id: 'ba', label: 'Avant / Maintenant', group: 'Combattant', icon: 'eye', run: () => ui.openModal({ id: 'beforeAfter' }) },
       { id: 'hs', label: 'Chrono de handstand', group: 'Saisie rapide', icon: 'handstand', run: go(() => ui.setTab('balance')) },
       ...TAB_ORDER.map((t, i): Command => ({ id: `tab-${t}`, label: `Aller à ${TABS[t].label}`, group: 'Navigation', icon: TABS[t].icon, hint: String(i + 1), run: go(() => ui.setTab(t)) })),
       { id: 'settings', label: 'Réglages', group: 'Application', icon: 'settings', hint: `${MOD},`, run: () => ui.openModal({ id: 'settings' }) },

@@ -83,6 +83,14 @@ export function migrate(input: Record<string, unknown>, keepActive = false): App
     lastOpenedAt: isNum(input.lastOpenedAt) ? (input.lastOpenedAt as number) : 0,
     active: keepActive && isObj(input.active) && Array.isArray(input.active.exercises) ? (input.active as unknown as AppData['active']) : null,
     eloSeen: isObj(input.eloSeen) && isNum(input.eloSeen.elo) && isObj(input.eloSeen.keys) ? (input.eloSeen as unknown as AppData['eloSeen']) : null,
+    game: cleanGame(input.game, base.game),
+    gameSeen: isObj(input.gameSeen) && Array.isArray(input.gameSeen.chests) && isObj(input.gameSeen.bosses)
+      ? {
+          chests: (input.gameSeen.chests as unknown[]).filter((x): x is string => typeof x === 'string'),
+          bosses: input.gameSeen.bosses as Record<string, number>,
+          chapters: isNum(input.gameSeen.chapters) ? (input.gameSeen.chapters as number) : 0,
+        }
+      : null,
     schemaVersion: SCHEMA_VERSION,
   }
   // Une pesée par jour au maximum (on garde la dernière), triées par date.
@@ -90,6 +98,18 @@ export function migrate(input: Record<string, unknown>, keepActive = false): App
   data.weights = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date))
   data.workouts.sort((a, b) => a.finishedAt - b.finishedAt)
   return data
+}
+
+/** Choix du jeu : on ne garde que des chaînes. */
+function cleanGame(v: unknown, base: AppData['game']): AppData['game'] {
+  if (!isObj(v)) return base
+  const equipped: Record<string, string> = {}
+  if (isObj(v.equipped)) for (const [k, x] of Object.entries(v.equipped)) if (typeof x === 'string') equipped[k] = x
+  return {
+    equipped,
+    title: typeof v.title === 'string' ? v.title : null,
+    background: typeof v.background === 'string' ? v.background : base.background,
+  }
 }
 
 /** Réglages : on retire les anciens champs (qualité 3D, visite) et on valide le mode d'animation. */

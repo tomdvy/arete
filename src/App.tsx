@@ -8,6 +8,7 @@
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { useEffect, useRef } from 'react'
 import { FxLayer } from './fx/FxLayer'
+import { BeforeAfterModal } from './game/BeforeAfter'
 import { MiniPr } from './fx/MiniPr'
 import { useFxWatcher } from './fx/useFxWatcher'
 import { useDerived } from './hooks/useDerived'
@@ -115,6 +116,7 @@ export default function App() {
         <BadgeModal />
         <CommandPalette />
         <ShortcutsModal />
+        <BeforeAfterModal />
         <MiniPr />
         <FxLayer />
         <Toasts />

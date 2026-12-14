@@ -221,6 +221,30 @@ export interface ActiveWorkout {
   restEndsAt: number | null
 }
 
+/**
+ * Choix du joueur dans le jeu (préférences, pas des faits) : équipement
+ * porté par emplacement, titre affiché, fond de l'accueil. Un objet choisi
+ * mais pas (ou plus) possédé est simplement ignoré à l'affichage.
+ */
+export interface GameChoices {
+  equipped: Record<string, string>
+  title: string | null
+  background: string
+}
+
+/**
+ * Ce que le jeu a déjà montré (coffres ouverts, boss, chapitres), pour ne
+ * jamais rejouer une animation. Comme eloSeen, ce n'est pas un fait.
+ */
+export interface GameSeen {
+  /** Identifiants des coffres déjà ouverts à l'écran. */
+  chests: string[]
+  /** Vie du boss déjà montrée, par semaine (lundi). */
+  bosses: Record<ISODate, number>
+  /** Nombre de chapitres déjà annoncés. */
+  chapters: number
+}
+
 export interface AppData {
   schemaVersion: number
   profile: Profile
@@ -248,4 +272,7 @@ export interface AppData {
    * au classement, seulement aux animations. null = rien encore montré.
    */
   eloSeen: EloSeen | null
+  game: GameChoices
+  /** null = rien encore montré (on initialise sans rejouer l'historique). */
+  gameSeen: GameSeen | null
 }

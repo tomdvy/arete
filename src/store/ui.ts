@@ -19,6 +19,7 @@ export type ModalId =
   | { id: 'review'; weekStart: string }
   | { id: 'palette' }
   | { id: 'shortcuts' }
+  | { id: 'beforeAfter' }
 
 /**
  * Animations de récompense, jouées une par une dans l'ordre d'arrivée.

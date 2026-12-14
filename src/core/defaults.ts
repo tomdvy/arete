@@ -50,5 +50,7 @@ export function createDefaultData(now: Date = new Date()): AppData {
     lastOpenedAt: 0,
     active: null,
     eloSeen: null,
+    game: { equipped: {}, title: null, background: 'nuit' },
+    gameSeen: null,
   }
 }

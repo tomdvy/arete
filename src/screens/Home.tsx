@@ -22,10 +22,12 @@ import { Button, Card, CardHead, Check, Delta, Pips, QuoteBlock, Stat, Tag } fro
 import { kg, signed } from '../ui/format'
 import { useReplan } from '../hooks/useReplan'
 import { EloSpark, Flame, RankCard } from './shared'
+import { HomeHero } from '../game/HomeHero'
 
 export function Home() {
   return (
     <div className="screen grid-12">
+      <div className="span-12"><HomeHero /></div>
       <div className="span-8 col-stack">
         <NextMatch />
         <MissedMatch />

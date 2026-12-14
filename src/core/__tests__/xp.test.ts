@@ -45,27 +45,27 @@ describe('XP', () => {
 })
 
 describe('rangs', () => {
-  it('paliers ordonnés, 7 rangs × 3 divisions + Apothéose', () => {
+  it('paliers ordonnés, 7 rangs × 3 divisions + Arétè', () => {
     expect(TIERS).toHaveLength(RANKS.length * 3 - 2)
     TIERS.slice(1).forEach((t, i) => expect(t.xp).toBeGreaterThan(TIERS[i].xp))
-    expect(TIERS[0].label).toBe('Mortel III')
-    expect(TIERS.at(-1)?.label).toBe('Apothéose')
+    expect(TIERS[0].label).toBe('Fer III')
+    expect(TIERS.at(-1)?.label).toBe('Arétè')
   })
   it('progression dans le palier', () => {
     const r = rankState(275, { bestStreak: 0, workouts: 0, stage: 0 })
-    expect(r.tier.label).toBe('Mortel II')
+    expect(r.tier.label).toBe('Fer II')
     expect(r.progress).toBeCloseTo(0.5)
     expect(r.xpToNext).toBe(125)
   })
   it('une épreuve non réussie bloque le rang, l’XP continue d’être comptée', () => {
     const r = rankState(12_000, { bestStreak: 1, workouts: 40, stage: 0 })
-    expect(r.tier.label).toBe('Initié I') // Éphèbe exige 2 semaines d'affilée
+    expect(r.tier.label).toBe('Bronze I') // Argent exige 2 semaines d'affilée
     expect(r.xpReady).toBe(true)
     expect(r.blockedBy.map((b) => b.trial.label)).toEqual(['2 semaines complètes d’affilée'])
     // Épreuve réussie → on saute directement plusieurs divisions.
-    expect(rankState(12_000, { bestStreak: 4, workouts: 40, stage: 0 }).tier.label).toBe('Athlète III')
+    expect(rankState(12_000, { bestStreak: 4, workouts: 40, stage: 0 }).tier.label).toBe('Or III')
   })
-  it('calibrage : régularité exemplaire → Héros en 9 à 13 mois, pas avant', () => {
+  it('calibrage : régularité exemplaire → Diamant en 9 à 13 mois, pas avant', () => {
     const data = simulate(PROFILES.exemplaire, 60)
     const xp = computeXP(data, addDays('2027-01-04', 60 * 7 - 1))
     let cum = 0
@@ -74,7 +74,7 @@ describe('rangs', () => {
       cum += w.total
       const date = addDays(w.weekStart, 6)
       const sub = { ...data, workouts: data.workouts.filter((x) => x.date <= date), stages: data.stages.filter((s) => s.date <= date), truces: data.truces.filter((t) => t <= date) }
-      if (heroWeek < 0 && rankState(cum, trialStats(sub, date)).tier.rank.id === 'heros') heroWeek = i + 1
+      if (heroWeek < 0 && rankState(cum, trialStats(sub, date)).tier.rank.id === 'diamant') heroWeek = i + 1
     })
     expect(heroWeek).toBeGreaterThanOrEqual(39)
     expect(heroWeek).toBeLessThanOrEqual(56)

@@ -9,7 +9,8 @@ import { buildSession } from './program'
 import { effectiveWeek, isDeload, lastPerformance, prefillSets, recordsOfWorkout, type PersonalRecord } from './progression'
 import type { ActiveSet, ActiveWorkout, AppData, DailyChecklist, ISODate, PlannedSession, Profile, SessionType, Settings, WeekSchedule } from './types'
 import { emptySchedule, planFromData } from './planner'
-import { computeXP, rankState, trialStats, type Tier } from './xp'
+import { eloState, type EloSnap } from './elo'
+import { computeXP, type Tier } from './xp'
 
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
 
@@ -112,6 +113,9 @@ export interface WorkoutResult {
   newBadges: string[]
   rankBefore: Tier
   rankAfter: Tier
+  /** Classement avant / après la séance (PR, division). */
+  eloBefore: EloSnap
+  eloAfter: EloSnap
 }
 
 /**
@@ -131,14 +135,14 @@ export function finishWorkout(data: AppData, now: Date): { data: AppData; result
   if (exercises.length === 0) return { data: { ...data, active: null }, result: null }
 
   const date = todayISO(now)
-  const rankOf = (d: AppData) => rankState(computeXP(d, date).total, trialStats(d, date)).tier
-  const rankBefore = rankOf(data)
+  const before = eloState(data, date)
 
   const workout = { id: uid(), date, type: a.type, busy: a.busy, startedAt: a.startedAt, finishedAt: now.getTime(), exercises }
   let next: AppData = { ...data, active: null, workouts: [...data.workouts, workout] }
   const newBadges = earnedBadges(next, date).filter((id) => !next.badges[id])
   next = unlockBadges(next, newBadges, date)
 
+  const after = eloState(next, date)
   return {
     data: next,
     result: {
@@ -146,8 +150,10 @@ export function finishWorkout(data: AppData, now: Date): { data: AppData; result
       xp: computeXP(next, date).byWorkout[workout.id] ?? 0,
       records: recordsOfWorkout(next, workout.id),
       newBadges,
-      rankBefore,
-      rankAfter: rankOf(next),
+      rankBefore: before.tier,
+      rankAfter: after.tier,
+      eloBefore: before.current,
+      eloAfter: after.current,
     },
   }
 }

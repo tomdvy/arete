@@ -50,5 +50,6 @@ export function createDefaultData(now: Date = new Date()): AppData {
     dismissed: {},
     lastOpenedAt: 0,
     active: null,
+    eloSeen: null,
   }
 }

@@ -6,6 +6,7 @@
  * de ces faits. Ainsi, un import JSON ou une correction de saisie remet
  * toujours l'application dans un état cohérent.
  */
+import type { EloSeen } from './elo'
 
 /** Date locale au format "AAAA-MM-JJ" (jamais d'heure, jamais d'UTC). */
 export type ISODate = string
@@ -241,4 +242,10 @@ export interface AppData {
   dismissed: Record<string, ISODate>
   lastOpenedAt: number
   active: ActiveWorkout | null
+  /**
+   * Dernier état du classement déjà montré à Tom (pour animer les variations
+   * d'elo une seule fois). Ce n'est pas un fait : le perdre ne change rien
+   * au classement, seulement aux animations. null = rien encore montré.
+   */
+  eloSeen: EloSeen | null
 }

@@ -1,5 +1,7 @@
 /**
- * Expérience (XP) et rangs mythologiques : le « Kléos » (κλέος, la gloire).
+ * Expérience (XP) et échelle des rangs (Fer → Arétè).
+ * Ce module calcule les GAINS ; les pertes, le bouclier et la protection
+ * après promotion sont dans elo.ts, qui transforme le tout en points de rang (PR).
  *
  * Objectif de conception : DIFFICILE à grimper, JAMAIS démotivant.
  *
@@ -7,14 +9,15 @@
  * 1. Plafonds journaliers et hebdomadaires : impossible de « farmer » l'XP.
  *    La seule façon de monter, c'est le temps et la régularité.
  * 2. Paliers exponentiels. Avec une régularité EXEMPLAIRE (≈ 96 % des semaines) :
- *    Athlète ≈ 2,5 mois, Champion ≈ 5 mois, Héros ≈ 11 mois,
- *    Demi-dieu ≈ 22 mois, Apothéose ≈ 4 ans. Avec une régularité « normale »
+ *    Or ≈ 2,5 mois, Platine ≈ 5 mois, Diamant ≈ 11 mois,
+ *    Olympien ≈ 22 mois, Arétè ≈ 4 ans. Avec une régularité « normale »
  *    (85 %), compter environ 35 % de temps en plus.
  * 3. Épreuves : certains rangs exigent un exploit réel (une longue série
  *    de semaines, un nombre de séances, une étape de handstand), en plus de l'XP.
  *
  * Ce qui empêche de se démotiver :
- * 1. On ne perd JAMAIS d'XP et on ne redescend JAMAIS de rang.
+ * 1. Les pertes (elo.ts) sont toujours plus petites que les gains possibles,
+ *    annulées par le bouclier, et une promotion est protégée 2 semaines.
  * 2. Chaque rang a 3 divisions (III → II → I) : il y a toujours un palier
  *    proche, et les premiers arrivent dès la première semaine.
  * 3. La « Ferveur » récompense la régularité (+5 % par semaine complète
@@ -202,32 +205,32 @@ const stageTrial = (n: number, label: string): Trial => ({
  * presque complète, ~1 record par semaine.
  */
 export const RANKS: RankDef[] = [
-  { id: 'mortel', name: 'Mortel', motto: 'Tout commence par un premier pas.', thresholds: [0, 150, 400], trials: [] },
-  { id: 'initie', name: 'Initié', motto: 'Tu as franchi les portes du temple.', thresholds: [900, 1_600, 2_500], trials: [] },
+  { id: 'fer', name: 'Fer', motto: 'Tout le monde commence ici. Le premier match compte.', thresholds: [0, 150, 400], trials: [] },
+  { id: 'bronze', name: 'Bronze', motto: 'Tu as lancé la machine. Maintenant, tiens le rythme.', thresholds: [900, 1_600, 2_500], trials: [] },
   {
-    id: 'ephebe', name: 'Éphèbe', motto: 'Le jeune athlète apprend la discipline.',
+    id: 'argent', name: 'Argent', motto: 'La discipline commence à se voir.',
     thresholds: [3_800, 5_500, 7_500], trials: [streakTrial(2)],
   },
   {
-    id: 'athlete', name: 'Athlète', motto: 'L’effort est devenu une habitude.',
+    id: 'or', name: 'Or', motto: 'L’effort est devenu une habitude.',
     thresholds: [10_000, 13_000, 16_500], trials: [streakTrial(4), workoutsTrial(24)],
   },
   {
-    id: 'champion', name: 'Champion d’Olympie', motto: 'Couronné d’olivier sauvage.',
+    id: 'platine', name: 'Platine', motto: 'Peu de joueurs tiennent aussi longtemps.',
     thresholds: [21_000, 26_000, 32_000], trials: [streakTrial(8), workoutsTrial(48)],
   },
   {
-    id: 'heros', name: 'Héros', motto: 'Ceux dont on chante les exploits.',
+    id: 'diamant', name: 'Diamant', motto: 'Forgé sous la pression, semaine après semaine.',
     thresholds: [45_000, 55_000, 66_000],
     trials: [streakTrial(12), workoutsTrial(100), stageTrial(3, 'Valider l’étape 3 du handstand (kick dos au mur)')],
   },
   {
-    id: 'demidieu', name: 'Demi-dieu', motto: 'À mi-chemin entre les hommes et l’Olympe.',
+    id: 'olympien', name: 'Olympien', motto: 'L’élite. Ton corps raconte deux ans de travail.',
     thresholds: [95_000, 115_000, 140_000],
     trials: [streakTrial(24), workoutsTrial(200), stageTrial(4, 'Valider l’étape 4 du handstand (premier équilibre libre)')],
   },
   {
-    id: 'apotheose', name: 'Apothéose', motto: 'Héraclès fut élevé parmi les dieux.',
+    id: 'arete', name: 'Arétè', motto: 'L’excellence. Le sommet du classement.',
     thresholds: [200_000],
     trials: [streakTrial(40), workoutsTrial(350), stageTrial(5, 'Maîtriser l’équilibre libre (étape 5)')],
   },

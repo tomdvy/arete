@@ -82,6 +82,7 @@ export function migrate(input: Record<string, unknown>, keepActive = false): App
     dismissed: rec(input.dismissed),
     lastOpenedAt: isNum(input.lastOpenedAt) ? (input.lastOpenedAt as number) : 0,
     active: keepActive && isObj(input.active) && Array.isArray(input.active.exercises) ? (input.active as unknown as AppData['active']) : null,
+    eloSeen: isObj(input.eloSeen) && isNum(input.eloSeen.elo) && isObj(input.eloSeen.keys) ? (input.eloSeen as unknown as AppData['eloSeen']) : null,
     schemaVersion: SCHEMA_VERSION,
   }
   // Une pesée par jour au maximum (on garde la dernière), triées par date.

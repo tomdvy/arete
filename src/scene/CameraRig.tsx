@@ -21,7 +21,11 @@ import { cameraAt, TAB_STATION } from './stations'
 
 /** Décentrement optique : en mode application, le sujet monte dans la fenêtre du haut. */
 const APP_SHIFT = 0.7
-const INTRO_SHIFT = 0.1
+/**
+ * Pendant la visite, une carte occupe le bas de l'écran : on remonte aussi le
+ * sujet, mais moins au parvis (le fronton doit rester entier dans le cadre).
+ */
+const introShift = (progress: number) => MathUtils.lerp(0.02, 0.46, MathUtils.smoothstep(progress, 0, 1.6))
 
 /** Point de mise au point (lu par la profondeur de champ). */
 export const focusPoint = new Vector3()
@@ -44,15 +48,16 @@ export function CameraRig() {
   const pos = useRef(new Vector3())
   const target = useRef(new Vector3())
   const parallax = useRef({ x: 0, y: 0 })
-  const shift = useRef({ value: 0.1 })
+  /** 0 = cadrage de la visite, 1 = cadrage de l'application. */
+  const shift = useRef({ blend: 0 })
 
   // Onglet → station ; mode → décentrement.
   useEffect(() => {
     const go = (mode: string, tab: keyof typeof TAB_STATION) => {
+      gsap.killTweensOf(rig, 'progress')
       if (mode === 'intro') return // la visite pilote elle-même la caméra
       const to = mode === 'app' ? TAB_STATION[tab] : 0
       const distance = Math.abs(to - rig.progress)
-      gsap.killTweensOf(rig)
       if (distance < 0.001) return
       if (reducedMotion()) {
         rig.progress = to
@@ -74,13 +79,13 @@ export function CameraRig() {
     return useUI.subscribe((st, prev) => {
       if (st.tab !== prev.tab || st.mode !== prev.mode) go(st.mode, st.tab)
       if (st.mode !== prev.mode) {
-        gsap.to(shift.current, { value: st.mode === 'app' ? APP_SHIFT : INTRO_SHIFT, duration: 1.6, ease: 'power2.inOut', onUpdate: () => wake(200) })
+        gsap.to(shift.current, { blend: st.mode === 'app' ? 1 : 0, duration: 1.6, ease: 'power2.inOut', onUpdate: () => wake(200) })
       }
     })
   }, [])
 
   useEffect(() => {
-    shift.current.value = useUI.getState().mode === 'app' ? APP_SHIFT : INTRO_SHIFT
+    shift.current.blend = useUI.getState().mode === 'app' ? 1 : 0
   }, [])
 
   useFrame(({ clock, size }, delta) => {
@@ -104,7 +109,7 @@ export function CameraRig() {
     // Champ et décentrement optique.
     camera.fov = fovFor(size.width / size.height)
     camera.updateProjectionMatrix()
-    rig.lensShift = shift.current.value
+    rig.lensShift = MathUtils.lerp(introShift(rig.progress), APP_SHIFT, shift.current.blend)
     camera.projectionMatrix.elements[9] = -rig.lensShift
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
   })

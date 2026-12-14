@@ -1,3 +1,4 @@
+import { MotionConfig } from 'motion/react'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/cinzel/500.css'
@@ -30,8 +31,11 @@ if (import.meta.env.DEV) {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <AppErrorBoundary>
-      <App />
-    </AppErrorBoundary>
+    {/* « Mouvement réduit » du téléphone : animations de transformation coupées, fondus conservés. */}
+    <MotionConfig reducedMotion="user">
+      <AppErrorBoundary>
+        <App />
+      </AppErrorBoundary>
+    </MotionConfig>
   </StrictMode>,
 )

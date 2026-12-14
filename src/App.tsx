@@ -26,9 +26,10 @@ import { Today } from './screens/Today'
 import { WeekSheet } from './screens/Week'
 import { ExerciseSheet, StartWorkoutSheet, Workouts } from './screens/Workouts'
 import { Loader } from './screens/Loader'
-import { Intro } from './screens/Intro'
 
 const TempleScene = lazy(() => import('./scene/TempleScene'))
+// La visite (et ScrollTrigger) n'est chargée que si on la lance.
+const Intro = lazy(() => import('./screens/Intro').then((m) => ({ default: m.Intro })))
 
 const SCREENS: Record<Tab, () => React.JSX.Element> = {
   today: Today,
@@ -78,7 +79,9 @@ export default function App() {
       <div className="scene-veil" style={{ opacity: mode === 'app' ? 1 : 0, transition: 'opacity 1s' }} />
 
       <AnimatePresence>{mode === 'loading' && <Loader key="loader" />}</AnimatePresence>
-      {mode === 'intro' && <Intro />}
+      <Suspense fallback={null}>
+        <AnimatePresence>{mode === 'intro' && <Intro key="intro" />}</AnimatePresence>
+      </Suspense>
 
       {mode === 'app' && (
         <>

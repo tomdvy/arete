@@ -10,6 +10,8 @@ export const rig = {
   lensShift: 0.5,
   /** Instant (ms) de la dernière demande d'image rapide. */
   wakeUntil: 0,
+  /** Embrasement des braseros (0–1) : la flamme monte après une victoire. */
+  flare: 0,
 }
 
 /** Demande des images fluides pendant `ms` millisecondes. */

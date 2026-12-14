@@ -18,12 +18,14 @@ import { today } from '../core/dates'
 import { highestValidated } from '../core/handstand'
 import { regularity } from '../core/streak'
 import { currentWeight, goalProgress } from '../core/weight'
+import gsap from 'gsap'
 import { useStore } from '../store/useStore'
+import { useUI } from '../store/ui'
 import { useAssets } from './assets'
 import { FIGURE_HEIGHT, pedestalGeometry, type Pose } from './figure'
 import { barbellGeometry, benchGeometry, brazierGeometry, dumbbellGeometry, halterGeometry, laurelGeometry, medalGeometry, plateGeometry, rackPostGeometry } from './geometry'
 import type { TierConfig } from './quality'
-import { wake } from './rig'
+import { rig, wake } from './rig'
 import { flameMaterial } from './shaders'
 import { Particles } from './Particles'
 
@@ -37,14 +39,21 @@ function Brazier({ position, lit, seed }: { position: [number, number, number]; 
   const flame = useMemo(() => flameMaterial(seed), [seed])
   const flame2 = useMemo(() => flameMaterial(seed + 0.37), [seed])
   const light = useRef<PointLight>(null)
+  const fire = useRef<Group>(null)
   useEffect(() => () => { flame.dispose(); flame2.dispose() }, [flame, flame2])
   useFrame(({ clock }) => {
     const t = clock.elapsedTime
     flame.uniforms.uTime.value = t
     flame2.uniforms.uTime.value = t * 1.07
+    // Après une victoire, la flamme grandit puis retombe lentement.
+    const f = rig.flare
+    if (fire.current) {
+      fire.current.scale.set(1 + f * 0.45, 1 + f * 0.85, 1)
+      fire.current.position.y = 1.86 + f * 0.5
+    }
     if (light.current) {
       // Scintillement : somme de sinus incommensurables = jamais répétitif.
-      light.current.intensity = 7.5 + Math.sin(t * 9.1 + seed) * 0.9 + Math.sin(t * 15.7 + seed * 3) * 0.6 + Math.sin(t * 3.3) * 0.5
+      light.current.intensity = (7.5 + Math.sin(t * 9.1 + seed) * 0.9 + Math.sin(t * 15.7 + seed * 3) * 0.6 + Math.sin(t * 3.3) * 0.5) * (1 + f * 1.6)
     }
   })
   return (
@@ -54,7 +63,8 @@ function Brazier({ position, lit, seed }: { position: [number, number, number]; 
       <mesh position={[0, 1.24, 0]} rotation={[-Math.PI / 2, 0, 0]} material={mat.ember}>
         <circleGeometry args={[0.46, 24]} />
       </mesh>
-      <Billboard position={[0, 1.86, 0]} lockX lockZ>
+      <group ref={fire} position={[0, 1.86, 0]}>
+      <Billboard lockX lockZ>
         <mesh material={flame}>
           <planeGeometry args={[0.95, 1.25]} />
         </mesh>
@@ -62,6 +72,7 @@ function Brazier({ position, lit, seed }: { position: [number, number, number]; 
           <planeGeometry args={[0.95, 1.25]} />
         </mesh>
       </Billboard>
+      </group>
       <Particles count={16} scale={[0.5, 2.2, 0.5]} position={[0, 1.35, 0]} size={2.2} color="#ffa04a" opacity={1} rise={0.7} drift={0.12} seed={Math.round(seed * 10) + 3} />
       {lit && <pointLight ref={light} position={[0, 2.0, 0]} color="#ff9240" intensity={8} distance={13} decay={1.6} />}
     </group>
@@ -76,6 +87,13 @@ export const BRAZIERS: [number, number, number][] = [
 ]
 
 export function Braziers({ cfg }: { cfg: TierConfig }) {
+  // Fin d'une célébration (séance, étape, médaille) : les braseros s'embrasent
+  // au moment où le temple réapparaît.
+  useEffect(() => useUI.subscribe((s, prev) => {
+    if (prev.celebration && !s.celebration) {
+      gsap.fromTo(rig, { flare: 1 }, { flare: 0, duration: 6, ease: 'power2.out', onUpdate: () => wake(200) })
+    }
+  }), [])
   return (
     <>
       {BRAZIERS.map((p, i) => (

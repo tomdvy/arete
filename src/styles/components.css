@@ -1535,3 +1535,210 @@
 .crash-inner { max-width: 420px; width: 100%; }
 .crash-details { margin-top: 24px; color: var(--marble-4); font-size: 12px; }
 .crash-details code { display: block; margin-top: 8px; white-space: pre-wrap; word-break: break-word; }
+
+/* ------------------------------------------------------------------ */
+/* Visite d'introduction « Le Temple »                                 */
+/* ------------------------------------------------------------------ */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+/* Le défilement : invisible, il capte les gestes et pilote la caméra. */
+.intro-scroller {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  outline: none;
+  -webkit-overflow-scrolling: touch;
+}
+.intro-scroller::-webkit-scrollbar {
+  display: none;
+}
+/* Les calques au-dessus laissent passer le doigt (sauf les boutons). */
+.intro-top,
+.intro-rail,
+
+.intro-cards {
+  pointer-events: none;
+}
+.intro-top button,
+.intro-rail button,
+.intro-card button {
+  pointer-events: auto;
+}
+.intro-top {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 12px);
+  right: 14px;
+}
+.intro-skip {
+  font: 500 12px/1 var(--font-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--marble-2);
+  padding: 12px 14px;
+  border-radius: 999px;
+  background: rgba(14, 11, 9, 0.42);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(212, 175, 99, 0.22);
+  transition: color 0.2s, border-color 0.2s;
+}
+.intro-skip:hover,
+.intro-skip:focus-visible {
+  color: var(--gold-light);
+  border-color: rgba(212, 175, 99, 0.6);
+}
+
+/* Jauge verticale des stations, au bord droit (accessible au pouce). */
+.intro-rail {
+  position: absolute;
+  right: 18px;
+  top: 26%;
+  height: 34%;
+  width: 20px;
+}
+.intro-rail-line {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(239, 232, 220, 0.16);
+}
+.intro-rail-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #ebd39a, #b8913f);
+  transform-origin: top;
+  transform: scaleY(0);
+}
+.intro-rail-dot {
+  position: absolute;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.intro-rail-dot::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  background: #1b1612;
+  border: 1px solid rgba(212, 175, 99, 0.55);
+  transition: transform 0.35s var(--ease-out, ease), background 0.35s;
+}
+.intro-rail-dot.on::after {
+  background: #d4af63;
+  transform: rotate(45deg) scale(1.45);
+  box-shadow: 0 0 12px rgba(212, 175, 99, 0.7);
+}
+
+
+.intro-cards {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 14px calc(env(safe-area-inset-bottom) + 16px);
+}
+.intro-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 20px 20px 16px;
+}
+.intro-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.intro-card-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(21px, 6vw, 26px);
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  color: var(--marble);
+  margin: 8px 0 8px;
+}
+.intro-card-body {
+  color: var(--marble-2);
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0;
+}
+.intro-card-personal {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: #ebd39a;
+  letter-spacing: 0.02em;
+}
+.intro-card-personal b {
+  font-weight: 600;
+}
+.intro-inscription {
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid rgba(212, 175, 99, 0.18);
+  display: grid;
+  gap: 4px;
+}
+.intro-greek {
+  font-family: 'EB Garamond', var(--font-display);
+  font-weight: 600;
+  font-size: 19px;
+  letter-spacing: 0.22em;
+  background: linear-gradient(180deg, #f6e7bf, #c9a253);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.intro-inscription figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.intro-french {
+  font-family: var(--font-quote, 'Cormorant Garamond', serif);
+  font-style: italic;
+  font-size: 17px;
+  color: var(--marble);
+}
+.intro-card-actions {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.intro-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--marble-3);
+}
+.intro-hint svg {
+  animation: intro-nudge 1.8s ease-in-out infinite;
+}
+@keyframes intro-nudge {
+  0%, 100% { transform: translateY(-2px); opacity: 0.6; }
+  50% { transform: translateY(3px); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-hint svg { animation: none; }
+}

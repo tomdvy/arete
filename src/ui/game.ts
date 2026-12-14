@@ -10,14 +10,14 @@ import { RANKS, TIERS } from '../core/xp'
 import type { IconName } from './Icon'
 
 export const RANK_COLOR: Record<string, string> = {
-  fer: '#8d96a6',
-  bronze: '#cd8a55',
-  argent: '#c8d3e0',
-  or: '#f2b950',
-  platine: '#3fd9c3',
-  diamant: '#8f7cff',
-  olympien: '#ff7a45',
-  arete: '#fff1c9',
+  fer: '#8f8a86',
+  bronze: '#c98552',
+  argent: '#d6d3cf',
+  or: '#e6b45a',
+  platine: '#9ad8cf',
+  diamant: '#a98bff',
+  olympien: '#ff6a3d',
+  arete: '#fff3d6',
 }
 
 export const rankColor = (rankIndex: number) => RANK_COLOR[RANKS[rankIndex]?.id ?? 'fer']
@@ -49,7 +49,7 @@ export type Rarity = 'commun' | 'rare' | 'epique' | 'legendaire'
 
 export const RARITY: Record<BadgeTier, Rarity> = { bronze: 'commun', argent: 'rare', or: 'epique', olympien: 'legendaire' }
 export const RARITY_LABEL: Record<Rarity, string> = { commun: 'Commun', rare: 'Rare', epique: 'Épique', legendaire: 'Légendaire' }
-export const RARITY_COLOR: Record<Rarity, string> = { commun: '#9aa6b8', rare: '#4ea8ff', epique: '#b56bff', legendaire: '#f2b950' }
+export const RARITY_COLOR: Record<Rarity, string> = { commun: '#a8a29a', rare: '#5aa6ff', epique: '#b96bff', legendaire: '#e6b45a' }
 
 export const FAMILY_ICON: Record<BadgeFamily, IconName> = { regularite: 'flame', force: 'dumbbell', corps: 'scale', handstand: 'handstand' }
 export const FAMILY_LABEL: Record<BadgeFamily, string> = { regularite: 'Régularité', force: 'Force', corps: 'Corps', handstand: 'Équilibre' }

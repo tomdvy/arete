@@ -25,8 +25,8 @@ export type ModalId =
  * Chacune se passe d'un clic ou d'Échap.
  */
 export type Fx =
-  | { kind: 'matchEnd'; result: WorkoutResult }
-  | { kind: 'elo'; frames: EloFrame[]; nextHint?: string }
+  | { kind: 'matchEnd'; result: WorkoutResult; frames: EloFrame[]; streak: number }
+  | { kind: 'elo'; frames: EloFrame[]; nextHint?: string; streak: number }
   | { kind: 'promotion'; fromTier: number; toTier: number }
   | { kind: 'demotion'; fromTier: number; toTier: number }
   | { kind: 'stage'; stage: number }
@@ -34,6 +34,12 @@ export type Fx =
   | { kind: 'streakLost'; best: number; lost: number }
   | { kind: 'weight'; milestone: number }
   | { kind: 'quests' }
+
+/** Petit gain non bloquant (quêtes, pesée, handstand) affiché près du rang. */
+export interface MiniPr {
+  id: number
+  frames: EloFrame[]
+}
 
 export interface Toast {
   id: number
@@ -46,6 +52,7 @@ interface UIState {
   tab: Tab
   modal: ModalId | null
   fx: Fx[]
+  mini: MiniPr | null
   toasts: Toast[]
   /** Écran de séance en cours affiché (sinon réduit dans la barre du haut). */
   workoutOpen: boolean
@@ -57,8 +64,12 @@ interface UIState {
   pushFx: (...items: Fx[]) => void
   /** Retire l'animation en cours (passée ou terminée). */
   nextFx: () => void
+  /** Affiche un petit gain de PR non bloquant (remplace le précédent). */
+  showMini: (frames: EloFrame[]) => void
   toast: (text: string, icon?: string, tone?: Toast['tone']) => void
 }
+
+let miniId = 0
 
 let toastId = 0
 
@@ -66,6 +77,7 @@ export const useUI = create<UIState>((set) => ({
   tab: 'home',
   modal: null,
   fx: [],
+  mini: null,
   toasts: [],
   workoutOpen: false,
   setWorkoutOpen: (workoutOpen) => set({ workoutOpen }),
@@ -74,6 +86,11 @@ export const useUI = create<UIState>((set) => ({
   closeModal: () => set({ modal: null }),
   pushFx: (...items) => set((s) => ({ fx: [...s.fx, ...items] })),
   nextFx: () => set((s) => ({ fx: s.fx.slice(1) })),
+  showMini: (frames) => {
+    const id = ++miniId
+    set({ mini: { id, frames } })
+    setTimeout(() => set((s) => (s.mini?.id === id ? { mini: null } : {})), 3400)
+  },
   toast: (text, icon, tone) => {
     const id = ++toastId
     set((s) => ({ toasts: [...s.toasts.slice(-3), { id, text, icon, tone }] }))

@@ -1,0 +1,238 @@
+/*
+ * Couche « Encre & Sang » : ce qui donne la vibe go-muscu mi-anime
+ * mi-gothique par-dessus les composants.
+ * - titres gothiques (jamais en capitales) avec un éclat d'encre blanche ;
+ * - épines aux coins des cartes (au lieu des repères de viseur) ;
+ * - trame manga dans les coins, lignes de vitesse pendant le match ;
+ * - bouton principal blanc lumineux, comme les aplats d'un manga.
+ */
+
+/* ------------------------------------------------------------------------ */
+/* Titres gothiques                                                          */
+/* ------------------------------------------------------------------------ */
+
+.brand-name,
+.screen-name,
+.rank-name,
+.career-rank,
+.match-title,
+.match-head-title,
+.mode-name,
+.lobby-name,
+.quest-title,
+.fx-title,
+.goth-title {
+  font-family: var(--font-goth);
+  font-weight: 800;
+  text-transform: none;
+  letter-spacing: 0.01em;
+}
+
+.brand-name {
+  font-size: 27px;
+  line-height: 1;
+  text-shadow: 0 0 18px var(--accent-glow);
+}
+.screen-name {
+  font-size: 31px;
+  line-height: 1;
+}
+.rank-name {
+  font-size: 40px;
+  line-height: 0.95;
+}
+.career-rank {
+  font-size: 76px;
+  line-height: 0.9;
+}
+.match-title {
+  font-size: 66px;
+  line-height: 0.95;
+  /* Encre blanche qui « brille » comme les aplats du manga */
+  text-shadow: 0 0 22px var(--ink-glow), 0 0 2px rgba(255, 255, 255, 0.6);
+}
+.match-head-title {
+  font-size: 30px;
+}
+.mode-name {
+  font-size: 50px;
+  line-height: 0.95;
+}
+.lobby-name {
+  font-size: 48px;
+  line-height: 0.95;
+}
+.quest-title {
+  font-size: 36px;
+  line-height: 1;
+}
+.fx-title {
+  font-size: 96px;
+  line-height: 0.9;
+}
+
+/* Titres d'interface : Oswald en capitales, plus serrés */
+.card-title,
+.modal-title,
+.ex-name,
+.trophy-name,
+.ladder-name {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+}
+.ex-name {
+  font-weight: 700;
+  font-size: 44px;
+  letter-spacing: 0.01em;
+  text-shadow: 0 0 22px rgba(246, 241, 232, 0.18);
+}
+.eyebrow {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Cartes : épines aux coins, trame manga                                    */
+/* ------------------------------------------------------------------------ */
+
+/* Épines (masques SVG, couleur = --edge) */
+.hud-corners {
+  inset: 3px;
+  background: var(--edge);
+  opacity: 0.85;
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cpath d='M0 0h34l-9 2.5 3 2.5-9-.5 2 3.5-8-2-1.5 3.5L9 7 8 12 6.5 6.5 3 9l1.5-5L0 5z'/%3E%3C/svg%3E") top left / 34px 34px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cpath transform='rotate(180 17 17)' d='M0 0h34l-9 2.5 3 2.5-9-.5 2 3.5-8-2-1.5 3.5L9 7 8 12 6.5 6.5 3 9l1.5-5L0 5z'/%3E%3C/svg%3E") bottom right / 34px 34px no-repeat;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cpath d='M0 0h34l-9 2.5 3 2.5-9-.5 2 3.5-8-2-1.5 3.5L9 7 8 12 6.5 6.5 3 9l1.5-5L0 5z'/%3E%3C/svg%3E") top left / 34px 34px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34'%3E%3Cpath transform='rotate(180 17 17)' d='M0 0h34l-9 2.5 3 2.5-9-.5 2 3.5-8-2-1.5 3.5L9 7 8 12 6.5 6.5 3 9l1.5-5L0 5z'/%3E%3C/svg%3E") bottom right / 34px 34px no-repeat;
+}
+.tone-accent .hud-corners { --edge: var(--accent); }
+
+/* Trame manga dans le coin haut droit des cartes mises en avant */
+.card.tone-accent::before,
+.card.tone-gold::before,
+.card.tone-loss::before,
+.card.tone-raised::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 220px;
+  height: 160px;
+  pointer-events: none;
+  background-image: var(--halftone);
+  background-size: 7px 7px;
+  -webkit-mask-image: radial-gradient(circle at 100% 0, #000, transparent 70%);
+  mask-image: radial-gradient(circle at 100% 0, #000, transparent 70%);
+  opacity: 0.55;
+}
+.card.tone-accent::before {
+  background-image: radial-gradient(circle, rgba(var(--accent-rgb), 0.45) 1px, transparent 1.5px);
+}
+.card > :not(.hud-corners) {
+  position: relative;
+}
+
+/* ------------------------------------------------------------------------ */
+/* Bouton principal : aplat blanc qui brille                                 */
+/* ------------------------------------------------------------------------ */
+
+.btn.primary {
+  background: linear-gradient(180deg, #ffffff, var(--ink) 55%, #d9d2c6);
+  color: #0a0909;
+  box-shadow: 0 0 18px var(--ink-glow);
+}
+.btn.primary:hover:not(:disabled) {
+  filter: none;
+  box-shadow: 0 0 30px rgba(246, 241, 232, 0.55), 0 0 60px rgba(var(--accent-rgb), 0.35);
+}
+.btn.primary .kbd {
+  color: #3a3533;
+  border-color: rgba(10, 9, 9, 0.25);
+  background: rgba(10, 9, 9, 0.06);
+}
+/* L'appel à l'action rouge (bouton « outline ») */
+.btn.outline {
+  color: var(--accent-hi);
+}
+
+/* ------------------------------------------------------------------------ */
+/* Cadre                                                                     */
+/* ------------------------------------------------------------------------ */
+
+.sidebar {
+  background:
+    linear-gradient(180deg, rgba(var(--accent-rgb), 0.06), transparent 30%),
+    var(--bg-2);
+}
+.brand-sub {
+  font-family: var(--font-display);
+  letter-spacing: 0.32em;
+}
+.nav-item {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 13.5px;
+}
+.nav-on {
+  background: linear-gradient(90deg, rgba(var(--accent-rgb), 0.22), rgba(var(--accent-rgb), 0.02));
+  box-shadow: inset 3px 0 0 var(--accent), 0 0 18px rgba(var(--accent-rgb), 0.12);
+}
+
+/* ------------------------------------------------------------------------ */
+/* Match : lignes de vitesse derrière la zone d'action                       */
+/* ------------------------------------------------------------------------ */
+
+.match {
+  background:
+    radial-gradient(900px 520px at 50% -10%, rgba(var(--accent-rgb), 0.14), transparent 70%),
+    var(--bg);
+}
+.match::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-conic-gradient(from 0deg at 50% 38%, rgba(240, 232, 222, 0.035) 0deg 0.6deg, transparent 0.6deg 7deg);
+  -webkit-mask-image: radial-gradient(circle at 50% 38%, transparent 18%, #000 70%);
+  mask-image: radial-gradient(circle at 50% 38%, transparent 18%, #000 70%);
+}
+.match-inner {
+  position: relative;
+}
+.set-row.sel {
+  box-shadow: inset 0 0 0 1.5px var(--ink), 0 0 22px rgba(246, 241, 232, 0.14);
+  background: linear-gradient(90deg, rgba(246, 241, 232, 0.07), transparent 60%), var(--surface-1);
+}
+.rest.running .rest-time {
+  text-shadow: 0 0 24px var(--ink-glow);
+}
+
+/* Couche des animations : vignette rouge et lignes de vitesse */
+.fx-layer {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(var(--accent-rgb), 0.18), transparent 60%),
+    rgba(4, 3, 3, 0.9);
+}
+
+/* Division du rang en capitales droites, à côté du nom gothique */
+.rank-div {
+  margin-left: 0.28em;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.62em;
+  letter-spacing: 0.08em;
+  vertical-align: 0.12em;
+}
+
+/* Les récompenses ne sont pas des actions : pas de rouge */
+.quest-reward {
+  color: var(--text-2);
+}
+.quest.done .quest-reward {
+  color: var(--win);
+}

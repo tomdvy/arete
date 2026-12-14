@@ -113,8 +113,8 @@ export function LineChart({
       >
         <defs>
           <pattern id="band-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="6" height="6" fill="rgba(46,230,208,0.08)" />
-            <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(46,230,208,0.22)" strokeWidth="1" />
+            <rect width="6" height="6" fill="rgba(224,35,63,0.08)" />
+            <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(224,35,63,0.25)" strokeWidth="1" />
           </pattern>
           <linearGradient id="line-fade" x1="0" x2="0" y1="0" y2="1">
             <stop offset="0" stopColor={color} stopOpacity="0.22" />
@@ -142,7 +142,7 @@ export function LineChart({
         )}
 
         {/* Points secondaires */}
-        {dots.map((p, i) => <circle key={i} cx={sx(p.date)} cy={sy(p.value)} r="2.5" fill="rgba(163,173,191,0.45)" />)}
+        {dots.map((p, i) => <circle key={i} cx={sx(p.date)} cy={sy(p.value)} r="2.5" fill="rgba(185,178,168,0.45)" />)}
 
         {/* Série principale */}
         {series.length > 1 && (

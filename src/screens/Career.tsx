@@ -14,6 +14,7 @@ import { Heatmap } from '../charts/Heatmap'
 import { useDerived } from '../hooks/useDerived'
 import { useStore } from '../store/useStore'
 import { Emblem } from '../ui/Emblem'
+import { RankTitle } from './shared'
 import { rankColor } from '../ui/game'
 import { Icon } from '../ui/Icon'
 import { Bar, Card, CardHead, Delta, Segmented, Stat, Tag } from '../ui/kit'
@@ -46,7 +47,7 @@ export function Career() {
         </div>
         <div className="grow">
           <div className="eyebrow">Rang {elo.tier.rankIndex + 1} / {RANKS.length} · palier {elo.tier.index + 1} / {TIERS.length}</div>
-          <h2 className="career-rank" style={{ color }}>{elo.tier.label}</h2>
+          <h2 className="career-rank" style={{ color }}><RankTitle tier={elo.tier} /></h2>
           <p className="small muted">{elo.tier.rank.motto}</p>
           <div className="row between" style={{ marginTop: 18, marginBottom: 6 }}>
             <span><b className="num" style={{ fontSize: 22 }}>{elo.current.pr}</b> <span className="faint">/ 100 PR</span></span>

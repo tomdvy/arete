@@ -1,9 +1,12 @@
-# Arétè — Direction artistique « HUD classé »
+# Arétè — Direction artistique « Encre & Sang »
 
-Arétè devient une vraie appli de muscu habillée comme un jeu compétitif :
+Arétè est une vraie appli de muscu habillée comme un jeu compétitif :
 chaque séance est un **match**, l'elo monte **et** descend, les rangs se
-défendent. Tout est original : aucun logo, nom de rang, emblème, police ou
-visuel repris d'un jeu existant.
+défendent. Le style : **go-muscu, mi-anime mi-gothique** — le noir d'encre
+d'une case de manga, un corps éclairé en blanc éclatant, des rideaux rouge
+sang dans une salle sombre, un lettrage gothique épineux. Tout est original :
+aucun logo, nom de rang, emblème, police propriétaire, personnage ou visuel
+repris d'un jeu, d'un anime ou d'une marque.
 
 Cible : **Mac d'abord** (MacBook 13–16" et grands écrans, Safari / Chrome /
 Edge), clavier + trackpad. Le mobile viendra plus tard : la mise en page est
@@ -15,44 +18,55 @@ déjà fluide (grilles qui se replient), on ne l'optimise pas encore.
 
 | Rôle | Couleur | Usage |
 | --- | --- | --- |
-| Fond | `#0B0E14` | fenêtre |
-| Fond 2 | `#121722` | barre latérale, zones en retrait |
-| Surface 1 | `#161C28` | cartes |
-| Surface 2 | `#1C2333` | cartes surélevées, champs |
-| Surface 3 | `#252E42` | survol, segments |
-| Ligne | `rgba(150,170,210,.12)` / `.22` | filets HUD |
-| Texte | `#E8ECF3` | contenu (contraste 15:1) |
-| Texte 2 | `#A3ADBF` | secondaire (7,9:1) |
-| Texte 3 | `#7B869A` | légendes (4,9:1, AA) |
-| **Accent** | `#2EE6D0` cyan | action principale, focus, sélection |
-| Accent sombre | `#0FB5A3` | survol, dégradés |
-| **Or de rang** | `#F2B950` | rangs, promotion, trophées |
-| Succès (gains) | `#4ADE80` | **+PR**, victoire, séries validées |
-| Alerte (pertes) | `#FF5A5F` | **−PR**, rétrogradation, match manqué |
-| Avertissement | `#FFB547` | bouclier faible, conseil |
+| Fond | `#070707` | fenêtre, noir d'encre |
+| Fond 2 | `#0D0C0D` | barre latérale, zones en retrait |
+| Surface 1 | `#131213` | cartes |
+| Surface 2 | `#1A1819` | cartes surélevées, champs |
+| Surface 3 | `#252223` | survol, segments |
+| Ligne | `rgba(240,232,222,.10)` / `.18` / `.32` | filets |
+| Texte | `#F3EEE6` blanc os | contenu (contraste ≈ 17:1) |
+| Texte 2 | `#B9B2A8` | secondaire (≈ 9:1) |
+| Texte 3 | `#8A847B` | légendes (≈ 5:1, AA) |
+| **Rouge sang** | `#E0233F` | sélection, onglet actif, aura, liens d'action |
+| **Encre blanche** | `#F6F1E8` + lueur | bouton principal (LANCER, Valider), titres du match |
+| **Or ancien** | `#E6B45A` | rangs, promotion, trophées, records |
+| Succès (gains) | `#8BE27A` | **+PR**, victoire, séries validées |
+| Alerte (pertes) | `#FF5470` | **−PR**, rétrogradation, match manqué |
+| Avertissement | `#FFB547` | conseil, rythme à corriger |
 
-Règles : l'accent sert à agir, l'or sert à briller, le vert et le rouge ne
-servent qu'aux gains et aux pertes (toujours accompagnés d'un signe + / − et
-d'un libellé, jamais la couleur seule).
+Règles : l'encre blanche sert à **agir** (un seul bouton blanc lumineux par
+écran), le rouge sang sert à **sélectionner** et à donner l'aura, l'or sert à
+**briller**. Les gains et les pertes portent toujours un signe + / −, une
+icône ou un libellé : la perte (rose-rouge clair) n'est jamais signalée par la
+couleur seule, ce qui la distingue du rouge sang de l'interface.
 
-Couleurs des rangs : Fer `#8D96A6` · Bronze `#CD8A55` · Argent `#C8D3E0` ·
-Or `#F2B950` · Platine `#3FD9C3` · Diamant `#8F7CFF` · Olympien `#FF7A45` ·
-Arétè blanc-or `#FFF1C9`.
+Couleurs des rangs : Fer `#8F8A86` · Bronze `#C98552` · Argent `#D6D3CF` ·
+Or `#E6B45A` · Platine `#9AD8CF` · Diamant `#A98BFF` · Olympien `#FF6A3D` ·
+Arétè blanc-or `#FFF3D6`.
 
 ## 2. Typographie
 
-- **Titres / HUD** : *Chakra Petch* (OFL) — capitales condensées aux angles
-  coupés, lettrage espacé pour les sur-titres.
-- **Interface** : *Inter* variable — lisible à toutes les tailles.
-- **Chiffres** : *JetBrains Mono* (OFL) — chiffres tabulaires pour les
-  charges, minuteurs, PR et elo (rien ne « danse » quand ça compte).
+- **Grands titres** : *Grenze Gotisch* (OFL) — lettrage gothique pour le nom
+  de l'app, les écrans, les rangs, les matchs et les célébrations
+  (« Victoire »). Jamais en capitales ni pour les chiffres romains : la
+  division (III, II, I) s'écrit à côté en capitales droites.
+- **Titres d'interface** : *Oswald* (OFL) — capitales condensées, espacées
+  pour les sur-titres et la navigation.
+- **Lecture** : *Inter* variable.
+- **Chiffres** : *JetBrains Mono* (OFL) — chiffres tabulaires pour charges,
+  minuteurs, PR et elo.
 
 ## 3. Langage graphique
 
-- Cartes aux **angles coupés** (coin haut-droit et bas-gauche à 10 px).
-- **Filets fins** de 1 px, repères d'angle « HUD » sur les cartes importantes.
-- **Séparateurs diagonaux** (hachures à 45°) dans les bandeaux de rang.
-- Lueurs discrètes seulement sur l'élément actif (pas de néon partout).
+- Cartes aux **angles coupés** ; sur les cartes importantes, des **épines**
+  aux coins (ornement gothique dessiné en SVG) au lieu de repères de viseur.
+- **Trame manga** (points) qui s'estompe dans le coin des cartes mises en avant.
+- **Grain** de pellicule très léger sur tout l'écran.
+- **Aura rouge** en haut à droite et en bas à gauche, comme des rideaux
+  dans une salle sombre.
+- **Lignes de vitesse** derrière l'écran de match et les célébrations.
+- Le blanc **brille** (lueur douce) comme les aplats de lumière d'un manga ;
+  le reste reste mat.
 - Mouvement : 150–300 ms, courbe `cubic-bezier(.2,.8,.2,1)` ; les grandes
   célébrations durent 3–5 s et se passent d'un clic ou d'Échap.
 
@@ -98,7 +112,7 @@ série jusqu'à +50 %.
 
 **A. Accueil / tableau de bord.** Barre latérale 232 px (logo, 7 onglets
 numérotés, raccourci ⌘K, réglages). Barre du haut : date, semaine de saison,
-bouclier, bouton **LANCER** (cyan). Grille 12 colonnes : à gauche une grande
+bouclier, bouton **LANCER** (blanc). Grille 12 colonnes : à gauche une grande
 carte « Prochain match » (A — Force, 8 exercices, ~55 min, bouton LANCER) et
 dessous les quêtes du jour (handstand, pesée, protéines/shake/sommeil) ; à
 droite la carte de rang (emblème, Or II, barre de PR 63/100, +PR de la

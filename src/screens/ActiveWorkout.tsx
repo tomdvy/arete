@@ -116,7 +116,7 @@ function MatchBody({ a }: { a: ActiveWorkoutT }) {
   const end = () => {
     const result = finish()
     setWorkoutOpen(false)
-    if (result) pushFx({ kind: 'matchEnd', result })
+    if (result) pushFx({ kind: 'matchEnd', result, frames: [], streak: 0 })
     else toast('Aucune série validée : match annulé', 'info')
   }
 

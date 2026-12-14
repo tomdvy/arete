@@ -316,7 +316,7 @@ function EloCard() {
         <span>Cette semaine</span>
         <span className="row" style={{ gap: 8 }}>
           <span className="win num">+{d.elo.week.gained}</span>
-          <span className="loss num">−{d.elo.week.lost}</span>
+          {d.elo.week.lost > 0 && <span className="loss num">−{d.elo.week.lost}</span>}
           <span className="faint">({recent.length} évén.)</span>
         </span>
       </div>

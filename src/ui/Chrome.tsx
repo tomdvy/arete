@@ -37,7 +37,7 @@ export function Sidebar() {
           <path d="M9.5 21 L16 9 L22.5 21" fill="none" stroke="var(--text)" strokeWidth="2.6" strokeLinecap="square" />
         </svg>
         <div>
-          <div className="brand-name">ARÉTÈ</div>
+          <div className="brand-name">Arétè</div>
           <div className="brand-sub">muscu classée</div>
         </div>
       </div>

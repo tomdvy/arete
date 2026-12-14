@@ -1,69 +1,87 @@
 /*
- * Jetons de design — HUD compétitif sombre (voir docs/DA.md).
+ * Jetons de design — « Encre & Sang » : go-muscu, mi-anime mi-gothique
+ * (voir docs/DA.md). Noir d'encre, blanc os qui brille comme un aplat de
+ * manga, rouge sang pour l'action et l'aura, or ancien pour les rangs.
  * Toutes les couleurs de l'interface viennent d'ici.
  */
 :root {
-  /* Fonds et surfaces (du plus profond au plus haut) */
-  --bg: #0b0e14;
-  --bg-2: #121722;
-  --surface-1: #161c28;
-  --surface-2: #1c2333;
-  --surface-3: #252e42;
-  --line: rgba(150, 170, 210, 0.12);
-  --line-2: rgba(150, 170, 210, 0.22);
-  --line-3: rgba(150, 170, 210, 0.36);
+  /* Fonds et surfaces : noirs d'encre, légèrement chauds */
+  --bg: #070707;
+  --bg-2: #0d0c0d;
+  --surface-1: #131213;
+  --surface-2: #1a1819;
+  --surface-3: #252223;
+  --line: rgba(240, 232, 222, 0.1);
+  --line-2: rgba(240, 232, 222, 0.18);
+  --line-3: rgba(240, 232, 222, 0.32);
 
-  /* Texte (contrastes mesurés sur --surface-1) */
-  --text: #e8ecf3;
-  --text-2: #a3adbf;
-  --text-3: #7b869a;
-  --text-4: #556076;
+  /* Texte : blanc os (contrastes mesurés sur --surface-1) */
+  --text: #f3eee6;
+  --text-2: #b9b2a8;
+  --text-3: #8a847b;
+  --text-4: #5f5a55;
 
-  /* Accent : agir */
-  --accent: #2ee6d0;
-  --accent-2: #0fb5a3;
-  --accent-ink: #04201c;
-  --accent-soft: rgba(46, 230, 208, 0.12);
-  --accent-glow: rgba(46, 230, 208, 0.35);
+  /* Rouge sang : agir, sélection, aura */
+  --accent: #e0233f;
+  --accent-rgb: 224, 35, 63;
+  --accent-hi: #ff4a63;
+  --accent-2: #9e1028;
+  --accent-ink: #fff6f2;
+  --accent-soft: rgba(224, 35, 63, 0.13);
+  --accent-glow: rgba(224, 35, 63, 0.4);
 
-  /* Or : briller (rangs, promotions, trophées) */
-  --gold: #f2b950;
-  --gold-2: #c98f2a;
-  --gold-soft: rgba(242, 185, 80, 0.12);
+  /* Encre blanche : l'aplat lumineux des mangas (bouton principal, éclats) */
+  --ink: #f6f1e8;
+  --ink-glow: rgba(246, 241, 232, 0.35);
 
-  /* Statuts — réservés aux gains / pertes / avertissements */
-  --win: #4ade80;
-  --win-soft: rgba(74, 222, 128, 0.12);
-  --loss: #ff5a5f;
-  --loss-soft: rgba(255, 90, 95, 0.12);
+  /* Or ancien : briller (rangs, promotions, trophées) */
+  --gold: #e6b45a;
+  --gold-2: #b5832f;
+  --gold-soft: rgba(230, 180, 90, 0.12);
+
+  /* Statuts — réservés aux gains / pertes / avertissements.
+     La perte est un rouge plus clair et rosé que l'accent, et toujours
+     accompagnée d'un signe « − », d'une icône ou d'un texte. */
+  --win: #8be27a;
+  --win-soft: rgba(139, 226, 122, 0.12);
+  --loss: #ff5470;
+  --loss-soft: rgba(255, 84, 112, 0.12);
   --warn: #ffb547;
   --warn-soft: rgba(255, 181, 71, 0.12);
 
   /* Couleurs des rangs */
-  --rank-fer: #8d96a6;
-  --rank-bronze: #cd8a55;
-  --rank-argent: #c8d3e0;
-  --rank-or: #f2b950;
-  --rank-platine: #3fd9c3;
-  --rank-diamant: #8f7cff;
-  --rank-olympien: #ff7a45;
-  --rank-arete: #fff1c9;
+  --rank-fer: #8f8a86;
+  --rank-bronze: #c98552;
+  --rank-argent: #d6d3cf;
+  --rank-or: #e6b45a;
+  --rank-platine: #9ad8cf;
+  --rank-diamant: #a98bff;
+  --rank-olympien: #ff6a3d;
+  --rank-arete: #fff3d6;
 
   /* Raretés des trophées */
-  --rare-commun: #9aa6b8;
-  --rare-rare: #4ea8ff;
-  --rare-epique: #b56bff;
-  --rare-legendaire: #f2b950;
+  --rare-commun: #a8a29a;
+  --rare-rare: #5aa6ff;
+  --rare-epique: #b96bff;
+  --rare-legendaire: #e6b45a;
 
-  /* Typographie */
-  --font-display: 'Chakra Petch', 'Inter Variable', system-ui, sans-serif;
+  /* Typographie :
+     - gothique (Grenze Gotisch) pour les grands titres : rangs, matchs, victoires ;
+     - condensée (Oswald) pour les titres d'interface, en capitales ;
+     - Inter pour lire, JetBrains Mono pour les chiffres. */
+  --font-goth: 'Grenze Gotisch', 'Oswald', Georgia, serif;
+  --font-display: 'Oswald', 'Inter Variable', system-ui, sans-serif;
   --font-ui: 'Inter Variable', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  /* Textures (SVG en ligne, aucun fichier) */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --halftone: radial-gradient(circle, rgba(240, 232, 222, 0.16) 1px, transparent 1.4px);
 
   /* Géométrie */
   --cut: 10px;
   --cut-sm: 6px;
-  --radius: 6px;
+  --radius: 4px;
   --sidebar: 232px;
   --topbar: 64px;
 

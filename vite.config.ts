@@ -27,8 +27,8 @@ export default defineConfig({
         start_url: './',
         scope: './',
         display: 'standalone',
-        theme_color: '#0B0E14',
-        background_color: '#0B0E14',
+        theme_color: '#070707',
+        background_color: '#070707',
         categories: ['health', 'fitness', 'lifestyle'],
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },

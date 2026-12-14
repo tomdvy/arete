@@ -1,14 +1,16 @@
 /**
- * Retour sensoriel : vibrations et sons.
+ * Retour sensoriel : sons courts et vibrations.
  *
- * Les sons sont SYNTHÉTISÉS avec la Web Audio API (aucun fichier à charger) :
- * - tick : petit clic de pierre pour les boutons ;
- * - done : deux notes claires (lyre) quand une série est validée ;
- * - rest : carillon de fin de repos ;
- * - victory : accord ascendant pour une séance terminée ;
- * - ambiance : bourdon grave + crépitement de brasero, très discret.
+ * Les sons sont SYNTHÉTISÉS avec la Web Audio API (aucun fichier à charger),
+ * dans un style « HUD » : clics secs, carrés et sinus filtrés, très courts.
+ * - tick : clic d'interface ;
+ * - done / rest / victory : série validée, fin de repos, match gagné ;
+ * - gain / division / promotion : PR qui monte, division, nouveau rang ;
+ * - loss / demotion : PR perdus (son grave, bref, jamais agressif) ;
+ * - shield, flip, seal, record : bouclier, carte retournée, quêtes, record.
  *
- * Sur iPhone, la vibration n'est pas disponible depuis le web : on l'ignore sans erreur.
+ * Tous respectent le réglage « Son ». Les vibrations n'existent pas sur Mac :
+ * elles sont ignorées sans erreur.
  */
 import { useStore } from '../store/useStore'
 
@@ -22,7 +24,7 @@ function audio(): AudioContext | null {
     if (!AC) return null
     ctx = new AC()
     master = ctx.createGain()
-    master.gain.value = 0.5
+    master.gain.value = 0.45
     master.connect(ctx.destination)
   }
   if (ctx.state === 'suspended') void ctx.resume()
@@ -32,128 +34,143 @@ function audio(): AudioContext | null {
 const soundOn = () => useStore.getState().data.settings.sound
 const hapticsOn = () => useStore.getState().data.settings.haptics
 
-/** Note de lyre : sinus + harmonique, attaque rapide, longue résonance. */
-function pluck(freq: number, when: number, dur = 1.2, gain = 0.18) {
+interface Tone {
+  freq: number
+  /** Fréquence d'arrivée (glissando), facultative. */
+  to?: number
+  when?: number
+  dur?: number
+  gain?: number
+  type?: OscillatorType
+  /** Filtre passe-bas (adoucit les ondes carrées). */
+  cutoff?: number
+}
+
+/** Une note : attaque très courte, extinction exponentielle. */
+function tone({ freq, to, when = 0, dur = 0.18, gain = 0.12, type = 'sine', cutoff }: Tone) {
   const c = audio()
   if (!c || !master) return
   const t = c.currentTime + when
-  for (const [mult, g] of [[1, 1], [2, 0.35], [3, 0.12]] as const) {
-    const o = c.createOscillator()
-    const v = c.createGain()
-    o.type = 'sine'
-    o.frequency.value = freq * mult
-    v.gain.setValueAtTime(0, t)
-    v.gain.linearRampToValueAtTime(gain * g, t + 0.008)
-    v.gain.exponentialRampToValueAtTime(0.0001, t + dur / mult)
-    o.connect(v).connect(master)
-    o.start(t)
-    o.stop(t + dur)
+  const o = c.createOscillator()
+  const v = c.createGain()
+  o.type = type
+  o.frequency.setValueAtTime(freq, t)
+  if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur * 0.9)
+  v.gain.setValueAtTime(0, t)
+  v.gain.linearRampToValueAtTime(gain, t + 0.006)
+  v.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+  let node: AudioNode = o
+  if (cutoff) {
+    const f = c.createBiquadFilter()
+    f.type = 'lowpass'
+    f.frequency.value = cutoff
+    o.connect(f)
+    node = f
   }
+  node.connect(v).connect(master)
+  o.start(t)
+  o.stop(t + dur + 0.02)
+}
+
+/** Souffle filtré (impacts, éclats). */
+function noise({ when = 0, dur = 0.3, gain = 0.1, freq = 2000, q = 0.8, sweepTo }: { when?: number; dur?: number; gain?: number; freq?: number; q?: number; sweepTo?: number }) {
+  const c = audio()
+  if (!c || !master) return
+  const t = c.currentTime + when
+  const len = Math.ceil(c.sampleRate * dur)
+  const buf = c.createBuffer(1, len, c.sampleRate)
+  const data = buf.getChannelData(0)
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1
+  const src = c.createBufferSource()
+  src.buffer = buf
+  const f = c.createBiquadFilter()
+  f.type = 'bandpass'
+  f.frequency.setValueAtTime(freq, t)
+  if (sweepTo) f.frequency.exponentialRampToValueAtTime(sweepTo, t + dur)
+  f.Q.value = q
+  const v = c.createGain()
+  v.gain.setValueAtTime(gain, t)
+  v.gain.exponentialRampToValueAtTime(0.0001, t + dur)
+  src.connect(f).connect(v).connect(master)
+  src.start(t)
+  src.stop(t + dur)
+}
+
+/** N'exécute le son que si le réglage « Son » est actif. */
+const guard = (fn: () => void) => () => {
+  if (soundOn()) fn()
 }
 
 export const sound = {
-  tick() {
-    if (!soundOn()) return
-    const c = audio()
-    if (!c || !master) return
-    const t = c.currentTime
-    const o = c.createOscillator()
-    const v = c.createGain()
-    o.type = 'triangle'
-    o.frequency.setValueAtTime(900, t)
-    o.frequency.exponentialRampToValueAtTime(320, t + 0.05)
-    v.gain.setValueAtTime(0.06, t)
-    v.gain.exponentialRampToValueAtTime(0.0001, t + 0.06)
-    o.connect(v).connect(master)
-    o.start(t)
-    o.stop(t + 0.07)
-  },
-  done() {
-    if (!soundOn()) return
-    pluck(659.25, 0, 0.9, 0.14) // mi
-    pluck(987.77, 0.07, 1.1, 0.12) // si
-  },
-  rest() {
-    if (!soundOn()) return
-    pluck(783.99, 0, 1.6, 0.2)
-    pluck(1046.5, 0.18, 1.8, 0.18)
-    pluck(1567.98, 0.36, 2.2, 0.12)
-  },
-  victory() {
-    if (!soundOn()) return
-    // Mode dorien, comme une lyre : ré, la, ré, fa, la.
-    ;[293.66, 440, 587.33, 698.46, 880].forEach((f, i) => pluck(f, i * 0.11, 2.6, 0.16))
-  },
+  /** Clic d'interface. */
+  tick: guard(() => tone({ freq: 1400, to: 600, dur: 0.045, gain: 0.05, type: 'triangle' })),
+  /** Série validée : deux bips montants. */
+  done: guard(() => {
+    tone({ freq: 880, dur: 0.09, gain: 0.08, type: 'square', cutoff: 2600 })
+    tone({ freq: 1320, when: 0.07, dur: 0.14, gain: 0.08, type: 'square', cutoff: 2600 })
+  }),
+  /** Fin du repos : trois impulsions claires. */
+  rest: guard(() => {
+    for (let i = 0; i < 3; i++) tone({ freq: 1046, when: i * 0.16, dur: 0.12, gain: 0.12, type: 'triangle' })
+    tone({ freq: 1568, when: 0.48, dur: 0.35, gain: 0.1 })
+  }),
+  /** Match gagné : arpège montant + impact. */
+  victory: guard(() => {
+    ;[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone({ freq: f, when: i * 0.08, dur: 0.5, gain: 0.1, type: 'square', cutoff: 3000 }))
+    noise({ when: 0.32, dur: 0.5, gain: 0.08, freq: 3000, sweepTo: 600 })
+    tone({ freq: 130, to: 65, when: 0.32, dur: 0.5, gain: 0.18 })
+  }),
+  /** Remplissage de la barre de PR : petit « charge-up ». */
+  gain: guard(() => {
+    tone({ freq: 440, to: 1320, dur: 0.32, gain: 0.06, type: 'sawtooth', cutoff: 1800 })
+    tone({ freq: 1760, when: 0.3, dur: 0.16, gain: 0.07, type: 'triangle' })
+  }),
+  /** Nouvelle division : impact + accord. */
+  division: guard(() => {
+    tone({ freq: 160, to: 80, dur: 0.35, gain: 0.2 })
+    noise({ dur: 0.25, gain: 0.07, freq: 4000, sweepTo: 1200 })
+    ;[784, 1175, 1568].forEach((f) => tone({ freq: f, when: 0.05, dur: 0.6, gain: 0.06, type: 'triangle' }))
+  }),
+  /** Nouveau rang : montée de tension, éclat, accord large. */
+  promotion: guard(() => {
+    tone({ freq: 110, to: 440, dur: 1.1, gain: 0.07, type: 'sawtooth', cutoff: 900 })
+    noise({ dur: 1.1, gain: 0.04, freq: 400, sweepTo: 5000, q: 2 })
+    tone({ freq: 98, to: 49, when: 1.1, dur: 0.9, gain: 0.25 })
+    noise({ when: 1.1, dur: 0.9, gain: 0.12, freq: 3500, sweepTo: 500 })
+    ;[523.25, 783.99, 1046.5, 1318.5, 1568].forEach((f, i) => tone({ freq: f, when: 1.12 + i * 0.03, dur: 1.6, gain: 0.06, type: 'triangle' }))
+  }),
+  /** PR perdus : note basse descendante, courte. */
+  loss: guard(() => {
+    tone({ freq: 220, to: 110, dur: 0.45, gain: 0.12, type: 'triangle' })
+    tone({ freq: 164.8, to: 82.4, when: 0.06, dur: 0.5, gain: 0.08, type: 'sine' })
+  }),
+  /** Rétrogradation : deux notes basses, sobres. */
+  demotion: guard(() => {
+    tone({ freq: 196, dur: 0.5, gain: 0.1, type: 'triangle' })
+    tone({ freq: 146.8, when: 0.35, dur: 0.8, gain: 0.1, type: 'triangle' })
+  }),
+  /** Bouclier : « clang » métallique bref. */
+  shield: guard(() => {
+    ;[1200, 1810, 2650].forEach((f) => tone({ freq: f, dur: 0.6, gain: 0.04, type: 'sine' }))
+    noise({ dur: 0.12, gain: 0.08, freq: 5000 })
+  }),
+  /** Carte retournée. */
+  flip: guard(() => noise({ dur: 0.18, gain: 0.07, freq: 1800, sweepTo: 5000, q: 1.2 })),
+  /** Quêtes du jour bouclées : sceau. */
+  seal: guard(() => {
+    tone({ freq: 90, to: 60, dur: 0.3, gain: 0.25 })
+    ;[659.25, 987.77, 1318.5].forEach((f, i) => tone({ freq: f, when: 0.1 + i * 0.06, dur: 0.5, gain: 0.06, type: 'triangle' }))
+  }),
+  /** Nouveau record personnel. */
+  record: guard(() => {
+    ;[987.77, 1318.5, 1975.5].forEach((f, i) => tone({ freq: f, when: i * 0.06, dur: 0.35, gain: 0.07, type: 'square', cutoff: 4000 }))
+  }),
+  /** Flamme qui s'éteint. */
+  fizzle: guard(() => noise({ dur: 0.7, gain: 0.08, freq: 1200, sweepTo: 200, q: 0.6 })),
 }
 
 // ---------------------------------------------------------------------------
-// Ambiance du temple
-// ---------------------------------------------------------------------------
-
-let ambience: { stop: () => void } | null = null
-
-export function startAmbience() {
-  if (ambience || !soundOn()) return
-  const c = audio()
-  if (!c || !master) return
-  const out = c.createGain()
-  out.gain.value = 0
-  out.gain.linearRampToValueAtTime(0.5, c.currentTime + 3)
-  out.connect(master)
-
-  // Bourdon : deux sinus graves légèrement désaccordés (battement lent).
-  const drones = [55, 82.41, 55.3].map((f) => {
-    const o = c.createOscillator()
-    const g = c.createGain()
-    o.frequency.value = f
-    g.gain.value = 0.035
-    o.connect(g).connect(out)
-    o.start()
-    return o
-  })
-
-  // Crépitement du brasero : bruit filtré avec des impulsions aléatoires.
-  const len = c.sampleRate * 2
-  const buf = c.createBuffer(1, len, c.sampleRate)
-  const data = buf.getChannelData(0)
-  for (let i = 0; i < len; i++) {
-    const crackle = Math.random() < 0.0009 ? (Math.random() * 2 - 1) * 0.9 : 0
-    data[i] = (Math.random() * 2 - 1) * 0.04 + crackle
-  }
-  const noise = c.createBufferSource()
-  noise.buffer = buf
-  noise.loop = true
-  const bp = c.createBiquadFilter()
-  bp.type = 'bandpass'
-  bp.frequency.value = 1800
-  bp.Q.value = 0.6
-  const ng = c.createGain()
-  ng.gain.value = 0.25
-  noise.connect(bp).connect(ng).connect(out)
-  noise.start()
-
-  ambience = {
-    stop() {
-      const t = c.currentTime
-      out.gain.cancelScheduledValues(t)
-      out.gain.setValueAtTime(out.gain.value, t)
-      out.gain.linearRampToValueAtTime(0, t + 0.8)
-      setTimeout(() => {
-        drones.forEach((o) => o.stop())
-        noise.stop()
-        out.disconnect()
-      }, 900)
-    },
-  }
-}
-
-export function stopAmbience() {
-  ambience?.stop()
-  ambience = null
-}
-
-// ---------------------------------------------------------------------------
-// Vibrations
+// Vibrations (sans effet sur Mac, gardées pour la future version téléphone)
 // ---------------------------------------------------------------------------
 
 function vibrate(pattern: number | number[]) {

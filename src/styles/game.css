@@ -382,3 +382,72 @@
 .boss-card-weak svg { color: var(--accent-hi); flex: none; }
 .boss-card-weak.done { color: var(--gold); }
 .boss-card-weak.done svg { color: var(--gold); }
+
+/* ===========================================================================
+   La Tour (onglet Jouer)
+   =========================================================================== */
+.tower-card { display: grid; grid-template-columns: 380px 1fr; gap: 28px; padding: 0 28px 0 0; overflow: hidden; background: radial-gradient(ellipse at 20% 10%, rgba(120, 0, 20, 0.35), transparent 55%), var(--surface-1); }
+.tower-left { position: relative; background: linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.55)); border-right: 1px solid var(--line); }
+.tower-svg { display: block; width: 100%; height: auto; max-height: 720px; }
+.tw-wall { fill: #121011; stroke: #3a3536; stroke-width: 1.5; transition: fill var(--fast), stroke var(--fast); }
+.tw-floor { cursor: pointer; outline: none; }
+.tw-floor:hover .tw-wall, .tw-floor:focus-visible .tw-wall { fill: #1c1718; stroke: var(--text-3); }
+.tw-floor.is-sel .tw-wall { stroke: var(--text); stroke-width: 2.2; }
+.tw-floor.is-future { opacity: 0.75; }
+.tw-glass { stroke: #3a3536; stroke-width: 1; }
+.tw-ledge { stroke: #4a4344; stroke-width: 3; }
+.tw-glass { transition: fill 0.4s; }
+.tw-floor:not(.is-future) .tw-glass[fill='#e0233f'] { filter: drop-shadow(0 0 6px rgba(224, 35, 63, 0.8)); }
+.tw-num { font: 600 13px var(--font-mono); fill: var(--text-3); }
+.tw-floor.is-now .tw-num, .tw-floor.is-sel .tw-num { fill: var(--text); }
+.tw-pulse { fill: none; stroke: var(--accent-hi); stroke-width: 2.5; animation: tw-pulse 1.8s ease-in-out infinite; pointer-events: none; }
+@keyframes tw-pulse { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+.tw-mark { fill: none; stroke-width: 3; stroke-linecap: round; }
+.tw-mark.down { stroke: var(--accent-hi); }
+.tw-mark.fled { stroke: var(--text-4); stroke-width: 2; }
+.tw-mark.zz { fill: var(--text-3); stroke: none; font: 600 14px var(--font-display); }
+.tw-crown { fill: #140708; stroke: var(--gold); stroke-width: 1.6; }
+.tw-spire { fill: #0d0b0c; stroke: #3a3536; stroke-width: 1.5; }
+.tw-spire-line { stroke: #6b6364; stroke-width: 2; }
+.tw-ground { stroke: #3a3536; stroke-width: 2; }
+.tw-here path { filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.6)); }
+
+.tower-right { display: grid; grid-template-rows: auto 1fr auto; gap: 18px; padding: 28px 0 22px; min-width: 0; }
+.tower-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
+.tower-title { margin: 4px 0 0; font: 400 64px/0.95 var(--font-goth); text-shadow: 4px 3px 0 var(--accent-2); }
+.tower-title small { font-size: 28px; color: var(--text-3); text-shadow: none; }
+.tower-stats { display: flex; gap: 26px; }
+.tower-stats b { display: block; font-size: 30px; margin-top: 2px; }
+.tower-foot { margin: 0; }
+.tw-detail { display: grid; gap: 14px; align-content: start; padding-top: 18px; border-top: 1px solid var(--line); }
+.tw-boss-name { margin: 4px 0 0; font: 400 40px/1 var(--font-goth); }
+.tw-taunt { margin: 6px 0 0; font-style: italic; color: var(--text-2); }
+.tw-detail-grid { display: grid; grid-template-columns: 220px 1fr; gap: 26px; align-items: start; }
+.tw-portrait { position: relative; height: 270px; overflow: hidden; background: radial-gradient(circle at 50% 35%, rgba(224, 35, 63, 0.25), transparent 70%); border: 1px solid var(--line); }
+.tw-portrait .avatar { position: absolute; width: 330px; left: -55px; top: -6px; }
+.tw-portrait .sanctuary-art { position: absolute; inset: 24px 30px 0; height: calc(100% - 24px); }
+.tw-portrait.st-future .avatar { filter: brightness(0) drop-shadow(0 0 1px rgba(224, 35, 63, 0.7)); opacity: 0.8; }
+.tw-portrait.st-down .avatar, .tw-portrait.st-fled .avatar, .tw-portrait.st-asleep .avatar { filter: grayscale(1) brightness(0.55); }
+.tw-veil { position: absolute; inset: 0; display: grid; place-items: center; font: 400 90px var(--font-goth); color: rgba(240, 232, 222, 0.25); }
+.tw-info { display: grid; gap: 12px; align-content: start; }
+.tw-status { font: 600 13px var(--font-display); letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-2); }
+.tw-status.st-fighting { color: var(--accent-hi); }
+.tw-status.st-down { color: var(--gold); }
+.tw-status.st-lit { color: var(--accent-hi); }
+.tw-hits { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.tw-hits li { display: flex; justify-content: space-between; font-size: 12.5px; padding: 5px 10px; background: rgba(0, 0, 0, 0.35); border-left: 2px solid var(--accent); color: var(--text-2); }
+.tw-hits li.k-weak { border-left-color: var(--gold); }
+.tw-hits li.k-day { border-left-color: var(--text-4); }
+.tw-hits b { color: var(--accent-hi); }
+.tw-program { display: flex; gap: 8px; flex-wrap: wrap; }
+.tw-program span { font: 600 11px var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; padding: 5px 9px; border: 1px solid var(--line-2); color: var(--text-2); }
+.reduced .tw-pulse { animation: none; opacity: 0.8; }
+@media (max-width: 900px) {
+  .tower-card { grid-template-columns: 1fr; padding: 0 16px; }
+  .tower-left { border-right: 0; max-width: 360px; justify-self: center; }
+  .tw-detail-grid { grid-template-columns: 1fr; }
+  .tower-top { flex-wrap: wrap; align-items: flex-start; }
+  .tower-title { font-size: 44px; white-space: nowrap; }
+  .tower-stats b { font-size: 24px; }
+  .tw-portrait { height: 220px; max-width: 260px; }
+}

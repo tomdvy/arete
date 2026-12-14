@@ -19,6 +19,7 @@ import { Icon } from '../ui/Icon'
 import { Button, Card, CardHead, Delta, Empty, Kbd, Modal, Segmented, Tag } from '../ui/kit'
 import { kg, fmtRest } from '../ui/format'
 import { XP_RULES } from '../core/xp'
+import { Tower } from '../game/Tower'
 
 export function Play() {
   const d = useDerived()
@@ -28,6 +29,7 @@ export function Play() {
 
   return (
     <div className="screen col-stack">
+      <Tower />
       {/* Sélection du mode */}
       <div className="grid-2">
         {(['A', 'B'] as SessionType[]).map((type, i) => {

@@ -3,11 +3,12 @@
  * proposition automatique des 3 séances avec un jour de repos entre deux.
  */
 import { motion } from 'motion/react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import * as A from '../core/actions'
 import { addDays, DAY_SHORT, formatDayMonth, formatShort, today, weekDays, weekStart } from '../core/dates'
 import { assignTypes, emptySchedule, planWeek, SLOT_LABEL, SLOTS } from '../core/planner'
 import type { PlannedSession } from '../core/types'
+import { useClock } from '../hooks/useDerived'
 import { useStore } from '../store/useStore'
 import { useUI } from '../store/ui'
 import { Icon } from '../ui/Icon'
@@ -22,22 +23,25 @@ export function WeekSheet() {
   const [which, setWhich] = useState<'this' | 'next'>('this')
   useEffect(() => { if (open) setWhich('this') }, [open])
 
-  const date = today()
+  // Horloge partagée (une mise à jour par minute) : rendu pur, calculs mémorisés.
+  const now = useClock()
+  const date = today(now)
   const monday = which === 'this' ? weekStart(date) : addDays(weekStart(date), 7)
   const schedule = data.schedules[monday] ?? emptySchedule(monday)
   const days = weekDays(monday)
   const doneDates = new Set(data.workouts.map((w) => w.date))
   const from = which === 'this' ? date : monday
 
-  const proposal = useMemo(() => planWeek({
+  // Calcul léger (7 jours × 3 créneaux) : inutile de le mémoriser.
+  const proposal = planWeek({
     weekStart: monday,
     busy: schedule.busy,
     doneDates: data.workouts.map((w) => w.date),
     from,
-    nowHour: from === date ? new Date().getHours() : 0,
+    nowHour: from === date ? now.getHours() : 0,
     defaultDays: data.profile.defaultDays,
     preferredSlot: data.profile.preferredSlot,
-  }), [monday, schedule.busy, data.workouts, from, date, data.profile])
+  })
 
   const planned = assignTypes(schedule.planned.filter((p) => p.date >= from && !doneDates.has(p.date)), data.workouts)
   const plannedKey = (d: string, s: string) => planned.find((p) => p.date === d && p.slot === s)

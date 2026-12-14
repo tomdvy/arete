@@ -21,8 +21,8 @@ import { notifyNow } from '../lib/notifications'
 import { useStore } from '../store/useStore'
 import { useUI } from '../store/ui'
 import { Icon } from '../ui/Icon'
-import { Button, IconButton, kg, Stepper } from '../ui/kit'
-import { fmtRest } from './Workouts'
+import { Button, IconButton, Stepper } from '../ui/kit'
+import { kg, fmtRest } from '../ui/format'
 
 export function ActiveWorkout() {
   const open = useUI((s) => s.workoutOpen)
@@ -310,7 +310,7 @@ function WorkoutBody({ a }: { a: ActiveWorkoutT }) {
 
 /** Durée écoulée "mm:ss" mise à jour chaque seconde. */
 function useElapsed(since: number): string {
-  const [now, setNow] = useState(Date.now())
+  const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)
@@ -328,7 +328,7 @@ function useElapsed(since: number): string {
 function RestTimer() {
   const endsAt = useStore((s) => s.data.active?.restEndsAt ?? null)
   const apply = useStore((s) => s.apply)
-  const [now, setNow] = useState(Date.now())
+  const [now, setNow] = useState(() => Date.now())
   const total = useRef(0)
   const fired = useRef<number | null>(null)
 
@@ -351,6 +351,9 @@ function RestTimer() {
   }, [remaining, endsAt, apply])
 
   const secs = Math.ceil(remaining / 1000)
+  // La durée totale est fixée à chaque nouveau repos (dans l'effet ci-dessus) ;
+  // l'affichage est de toute façon rafraîchi 5 fois par seconde.
+  // oxlint-disable-next-line react/refs
   const progress = endsAt ? 1 - remaining / (total.current || 1) : 0
   const R = 22
   const C = 2 * Math.PI * R

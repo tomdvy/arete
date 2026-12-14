@@ -1,0 +1,6 @@
+{
+  "_aide": "Déclarez ici les modèles .glb déposés dans ce dossier (null = statue procédurale). marbre: true applique le marbre du temple au modèle. Guide : docs/MODELES-3D.md",
+  "heracles": null,
+  "handstand": null,
+  "victory": null
+}

@@ -180,7 +180,7 @@ export function Handstand() {
 /** Gros bouton rond : toucher pour démarrer / arrêter une tenue. */
 function ChronoButton({ goal }: { goal: number }) {
   const { holdStart, start, stop } = useChrono()
-  const [now, setNow] = useState(Date.now())
+  const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     if (!holdStart) return
     let raf = 0

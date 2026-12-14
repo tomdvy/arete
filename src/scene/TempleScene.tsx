@@ -72,7 +72,13 @@ export default function TempleScene() {
   const quality = useStore((s) => s.data.settings.quality)
   const [webgl] = useState(webglAvailable)
   const [tier, setTier] = useState<Tier>(() => resolveTier(quality))
-  useEffect(() => setTier(resolveTier(quality)), [quality])
+  // Réglage de qualité changé : on recalcule le niveau pendant le rendu
+  // (motif React « état dérivé d'une prop », sans effet en cascade).
+  const [forQuality, setForQuality] = useState(quality)
+  if (forQuality !== quality) {
+    setForQuality(quality)
+    setTier(resolveTier(quality))
+  }
   const cfg = useMemo<TierConfig>(() => {
     const base = TIERS[tier]
     if (!import.meta.env.DEV) return base

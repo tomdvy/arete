@@ -61,6 +61,25 @@ export default function App() {
     return () => window.removeEventListener('pointerdown', go)
   }, [])
 
+  // Raccourcis de l'icône (appui long sur l'écran d'accueil) : ?action=workout|weigh.
+  // L'action est exécutée une seule fois, à l'arrivée dans l'application.
+  useEffect(() => {
+    if (mode !== 'app') return
+    const params = new URLSearchParams(location.search)
+    const action = params.get('action')
+    if (!action) return
+    params.delete('action')
+    history.replaceState(null, '', location.pathname + (params.size ? `?${params}` : '') + location.hash)
+    const ui = useUI.getState()
+    if (action === 'workout') {
+      if (useStore.getState().data.active) ui.setWorkoutOpen(true)
+      else ui.openSheet({ id: 'startWorkout' })
+    } else if (action === 'weigh') {
+      ui.setTab('body')
+      ui.openSheet({ id: 'weigh' })
+    }
+  }, [mode])
+
   // Nouvel onglet → retour en haut.
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 })

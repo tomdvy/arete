@@ -13,7 +13,8 @@ import { LineChart } from '../charts/LineChart'
 import { useStore } from '../store/useStore'
 import { useUI } from '../store/ui'
 import { Icon } from '../ui/Icon'
-import { Button, kg, Panel, PanelTitle, Segmented, Sheet } from '../ui/kit'
+import { Button, Panel, PanelTitle, Segmented, Sheet } from '../ui/kit'
+import { kg, fmtRest } from '../ui/format'
 import { ScreenHeader } from './shared'
 
 export function Workouts() {
@@ -182,9 +183,6 @@ function MiniStat({ label, value }: { label: string; value: string }) {
   )
 }
 
-export function fmtRest(sec: number): string {
-  return sec >= 60 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : `${sec} s`
-}
 
 // ---------------------------------------------------------------------------
 // Feuille : lancer une séance

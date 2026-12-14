@@ -33,7 +33,8 @@ import { STATIONS } from '../scene/route'
 import { useStore } from '../store/useStore'
 import { useUI } from '../store/ui'
 import { Icon } from '../ui/Icon'
-import { Button, kg, QuoteBlock } from '../ui/kit'
+import { Button, QuoteBlock } from '../ui/kit'
+import { kg } from '../ui/format'
 
 gsap.registerPlugin(ScrollTrigger)
 // La barre d'adresse mobile qui apparaît/disparaît ne doit pas tout recalculer.

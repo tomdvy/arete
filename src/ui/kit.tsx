@@ -2,7 +2,7 @@
  * Kit d'interface : petits composants réutilisés dans tous les écrans.
  */
 import { animate, AnimatePresence, motion, useDragControls, useMotionValue, useTransform, type HTMLMotionProps } from 'motion/react'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { haptic, sound } from '../lib/feedback'
 import type { Quote } from '../data/quotes'
 import { Icon, type IconName } from './Icon'
@@ -140,8 +140,9 @@ export function Stepper({
 }) {
   const [draft, setDraft] = useState<string | null>(null)
   const repeat = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Valeur la plus récente, lue par la répétition (appui long) sans la relancer.
   const valueRef = useRef(value)
-  valueRef.current = value
+  useLayoutEffect(() => { valueRef.current = value }, [value])
 
   const clamp = (v: number) => Math.min(max, Math.max(min, Math.round(v / step) * step))
   const bump = (dir: 1 | -1) => {
@@ -365,10 +366,3 @@ export function Dots({ value, total }: { value: number; total: number }) {
     </div>
   )
 }
-
-// ---------------------------------------------------------------------------
-// Formatage
-// ---------------------------------------------------------------------------
-
-export const kg = (n: number, d = 1) => n.toLocaleString('fr-FR', { maximumFractionDigits: d, minimumFractionDigits: 0 })
-export const signed = (n: number, d = 1) => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${Math.abs(n).toLocaleString('fr-FR', { maximumFractionDigits: d })}`

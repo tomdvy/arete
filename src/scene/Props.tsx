@@ -159,24 +159,25 @@ export function Equipment() {
 // ---------------------------------------------------------------------------
 
 /**
- * Emplacements de modèles 3D : déposer un fichier dans public/models/ suffit
- * (voir le guide « Modèles 3D »). Sans fichier, la statue procédurale s'affiche.
+ * Emplacements de modèles 3D : déposer un fichier .glb dans public/models/ et
+ * le déclarer dans public/models/models.json (voir docs/MODELES-3D.md).
+ * Sans modèle déclaré, la statue procédurale s'affiche. Passer par ce petit
+ * fichier évite de « sonder » des fichiers absents (erreurs 404 à chaque visite).
  */
-const MODEL_FILES: Record<Pose, string> = {
-  heracles: '/models/heracles.glb',
-  handstand: '/models/handstand.glb',
-  victory: '/models/hero.glb',
+interface ModelEntry {
+  file: string
+  /** Appliquer le marbre du temple (true par défaut). */
+  marbre?: boolean
 }
-
-/** Vérifie (une fois) qu'un modèle existe vraiment — pas la page d'accueil renvoyée par défaut. */
-const modelChecks = new Map<string, Promise<boolean>>()
-function modelExists(url: string): Promise<boolean> {
-  if (!modelChecks.has(url)) {
-    modelChecks.set(url, fetch(url, { method: 'HEAD' })
-      .then((r) => r.ok && !(r.headers.get('content-type') ?? '').includes('text/html'))
-      .catch(() => false))
-  }
-  return modelChecks.get(url)!
+let modelList: Promise<Partial<Record<Pose, ModelEntry | null>>> | null = null
+function declaredModel(pose: Pose): Promise<ModelEntry | null> {
+  modelList ??= fetch('/models/models.json')
+    .then((r) => (r.ok ? r.json() : {}))
+    .catch(() => ({}))
+  return modelList.then((list) => {
+    const entry = list[pose]
+    return entry && typeof entry.file === 'string' ? entry : null
+  })
 }
 
 function GlbStatue({ url, height, restyle }: { url: string; height: number; restyle: boolean }) {
@@ -270,10 +271,10 @@ function ProceduralStatue({ pose, resolution }: { pose: Pose; resolution: number
 
 function Statue({ pose, position, rotation = 0, pedestal, plaque, resolution }: { resolution: number; pose: Pose; position: [number, number, number]; rotation?: number; pedestal: number; plaque?: keyof ReturnType<typeof useAssets>['tex']['plaques'] }) {
   const { mat, tex } = useAssets()
-  const [glb, setGlb] = useState(false)
+  const [glb, setGlb] = useState<ModelEntry | null>(null)
   useEffect(() => {
     let alive = true
-    modelExists(MODEL_FILES[pose]).then((ok) => alive && setGlb(ok))
+    declaredModel(pose).then((entry) => alive && setGlb(entry))
     return () => { alive = false }
   }, [pose])
   const base = useMemo(() => pedestalGeometry(1.0, pedestal), [pedestal])
@@ -290,7 +291,7 @@ function Statue({ pose, position, rotation = 0, pedestal, plaque, resolution }: 
       <group position={[0, pedestal, 0]}>
         {glb ? (
           <Suspense fallback={procedural}>
-            <GlbStatue url={MODEL_FILES[pose]} height={FIGURE_HEIGHT[pose]} restyle />
+            <GlbStatue url={`/models/${glb.file}`} height={FIGURE_HEIGHT[pose]} restyle={glb.marbre !== false} />
           </Suspense>
         ) : procedural}
       </group>

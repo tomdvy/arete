@@ -12,7 +12,8 @@ import { haptic, sound } from '../lib/feedback'
 import { useStore } from '../store/useStore'
 import { useUI, type Celebration as C } from '../store/ui'
 import { Medal } from '../ui/Medal'
-import { Button, Counter, kg, QuoteBlock } from '../ui/kit'
+import { Button, Counter, QuoteBlock } from '../ui/kit'
+import { kg } from '../ui/format'
 
 export function Celebration() {
   const celebration = useUI((s) => s.celebration)

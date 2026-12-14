@@ -27,6 +27,12 @@ export function Loader() {
     setMode(mode)
   }
 
+  // Ouverture par un raccourci de l'icône : on entre directement, sans attendre un geste.
+  const shortcut = introSeen && new URLSearchParams(location.search).has('action')
+  useEffect(() => {
+    if (shortcut && ready) setMode('app')
+  }, [shortcut, ready, setMode])
+
   return (
     <motion.div className="loader" exit={{ opacity: 0, transition: { duration: 1.1, ease: [0.65, 0, 0.35, 1] } }}>
       <div className="loader-inner">

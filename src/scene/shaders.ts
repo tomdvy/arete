@@ -46,9 +46,11 @@ export function flameMaterial(seed: number) {
         float bottom = smoothstep(0.0, 0.12, uv.y);
         float a = clamp(body * top * bottom, 0.0, 1.0);
         float heat = a * (1.25 - uv.y * 0.9);
-        vec3 col = mix(vec3(0.75, 0.16, 0.02), vec3(1.0, 0.55, 0.12), smoothstep(0.15, 0.55, heat));
-        col = mix(col, vec3(1.0, 0.92, 0.7), smoothstep(0.62, 1.0, heat));
-        gl_FragColor = vec4(col * (1.2 + heat * 1.6) * uIntensity, a);
+        vec3 col = mix(vec3(0.75, 0.14, 0.02), vec3(1.0, 0.46, 0.08), smoothstep(0.15, 0.55, heat));
+        // Cœur jaune d'or (pas blanc) et intensité modérée : les deux couches de
+        // flamme s'additionnent, il faut éviter qu'elles saturent en blanc.
+        col = mix(col, vec3(1.0, 0.7, 0.3), smoothstep(0.62, 1.0, heat));
+        gl_FragColor = vec4(col * (0.55 + heat * 0.5) * uIntensity, a);
       }
     `,
     transparent: true,

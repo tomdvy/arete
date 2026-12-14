@@ -3,7 +3,7 @@
  */
 import { motion } from 'motion/react'
 import * as A from '../core/actions'
-import { diffDays, formatShort, weekStart } from '../core/dates'
+import { diffDays, formatShort, weekday, weekStart } from '../core/dates'
 import { planFromData, assignTypes, SLOT_LABEL } from '../core/planner'
 import { reviewAvailableFor } from '../core/summary'
 import { calorieAdvice, currentKcal, medicalAlert } from '../core/weight'
@@ -11,7 +11,8 @@ import { useDerived } from '../hooks/useDerived'
 import { useStore } from '../store/useStore'
 import { useUI } from '../store/ui'
 import { Icon } from '../ui/Icon'
-import { Button, Check, Counter, Dots, IconButton, kg, Meander, Panel, PanelTitle, QuoteBlock, signed, Stat } from '../ui/kit'
+import { Button, Check, Counter, Dots, IconButton, Meander, Panel, PanelTitle, QuoteBlock, Stat } from '../ui/kit'
+import { kg, signed } from '../ui/format'
 import { ScreenHeader } from './shared'
 
 export function Today() {
@@ -141,7 +142,7 @@ export function Today() {
         <Panel delay={0.14} className="gold">
           <button className="row between" style={{ width: '100%', textAlign: 'left' }} onClick={() => openSheet({ id: 'review', weekStart: reviewWeek })}>
             <div>
-              <div className="eyebrow">Dimanche soir</div>
+              <div className="eyebrow">{weekday(d.date) === 6 ? 'Dimanche soir' : 'Semaine écoulée'}</div>
               <h3 style={{ marginTop: 4 }}>Le bilan de ta semaine est prêt</h3>
             </div>
             <Icon name="chevronRight" />

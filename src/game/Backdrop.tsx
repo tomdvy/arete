@@ -81,10 +81,10 @@ function Embers() {
   )
 }
 
-export function Backdrop({ id, className = '' }: { id: string; className?: string }) {
+export function Backdrop({ id, className = '', align = 'xMidYMid' }: { id: string; className?: string; align?: 'xMidYMid' | 'xMinYMid' }) {
   const uid = useId().replace(/:/g, '')
   return (
-    <svg className={`backdrop bd-${id} ${className}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <svg className={`backdrop bd-${id} ${className}`} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio={`${align} slice`} aria-hidden="true">
       <defs>
         <radialGradient id={`${uid}-v`} cx="35%" cy="60%" r="75%">
           <stop offset="0" stopColor="#3a0a12" stopOpacity={id === 'brasier' ? 0.9 : 0.55} />

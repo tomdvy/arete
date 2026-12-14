@@ -16,6 +16,7 @@ import type { Derived } from '../hooks/useDerived'
 import { useStore } from '../store/useStore'
 import { useUI, type Fx } from '../store/ui'
 import { milestones } from '../ui/game'
+import { takeNewChests } from '../game/seen'
 import { comebackHint, eloFx, isMinor, netDelta, takeEloFrames } from './sequence'
 
 interface Memory {
@@ -100,6 +101,9 @@ export function useFxWatcher(d: Derived) {
       apply((x) => A.unlockBadges(x, ids, d.date))
       queue.push({ kind: 'badges', ids })
     }
+
+    // 3 bis. Coffres pas encore ouverts (import, match terminé ailleurs…).
+    queue.push(...takeNewChests(d.date).map((roll): Fx => ({ kind: 'chest', roll })))
 
     // 4. Quêtes du jour bouclées : une fois par jour.
     let questsDay = mem?.quests ?? ''

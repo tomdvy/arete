@@ -97,8 +97,8 @@ function noise({ when = 0, dur = 0.3, gain = 0.1, freq = 2000, q = 0.8, sweepTo 
 }
 
 /** N'exécute le son que si le réglage « Son » est actif. */
-const guard = (fn: () => void) => () => {
-  if (soundOn()) fn()
+const guard = <A extends unknown[]>(fn: (...args: A) => void) => (...args: A) => {
+  if (soundOn()) fn(...args)
 }
 
 export const sound = {
@@ -167,6 +167,32 @@ export const sound = {
   }),
   /** Flamme qui s'éteint. */
   fizzle: guard(() => noise({ dur: 0.7, gain: 0.08, freq: 1200, sweepTo: 200, q: 0.6 })),
+  /** Coffre qui tremble : cliquetis de fer (plus long pour les grandes raretés). */
+  rattle: guard((level: number = 0) => {
+    const n = 4 + level * 3
+    for (let i = 0; i < n; i++) noise({ when: i * 0.11, dur: 0.06, gain: 0.05 + level * 0.01, freq: 2200 + (i % 3) * 600, q: 3 })
+    tone({ freq: 70, to: 90 + level * 40, dur: n * 0.11, gain: 0.08, type: 'sawtooth', cutoff: 400 })
+  }),
+  /** Coffre ouvert : de plus en plus large selon la rareté (0 → 3). */
+  chest: guard((level: number = 0) => {
+    tone({ freq: 120, to: 60, dur: 0.35, gain: 0.2 })
+    noise({ dur: 0.4 + level * 0.15, gain: 0.08 + level * 0.02, freq: 2800, sweepTo: 600 })
+    const chords = [[659.25, 987.77], [659.25, 830.61, 987.77], [523.25, 659.25, 783.99, 1046.5], [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568]]
+    chords[level].forEach((f, i) => tone({ freq: f, when: 0.05 + i * 0.05, dur: 0.6 + level * 0.3, gain: 0.06, type: level >= 2 ? 'square' : 'triangle', cutoff: 3200 }))
+  }),
+  /** Coup d'entaille (boss). */
+  slash: guard(() => {
+    noise({ dur: 0.22, gain: 0.12, freq: 6000, sweepTo: 1500, q: 1.5 })
+    tone({ freq: 220, to: 80, when: 0.05, dur: 0.25, gain: 0.12, type: 'triangle' })
+  }),
+  /** Combo qui monte (hauteur selon le combo). */
+  combo: guard((n: number = 1) => {
+    const f = 440 * Math.pow(2, Math.min(n, 12) / 12)
+    tone({ freq: f, dur: 0.12, gain: 0.07, type: 'square', cutoff: 3000 })
+    tone({ freq: f * 1.5, when: 0.06, dur: 0.14, gain: 0.05, type: 'triangle' })
+  }),
+  /** Tourne de page. */
+  page: guard(() => noise({ dur: 0.25, gain: 0.05, freq: 900, sweepTo: 3500, q: 0.8 })),
 }
 
 // ---------------------------------------------------------------------------

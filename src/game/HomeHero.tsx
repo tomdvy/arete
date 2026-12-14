@@ -4,7 +4,7 @@
  * geste et une réplique.
  */
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useDerived } from '../hooks/useDerived'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { sound } from '../lib/feedback'
@@ -15,6 +15,9 @@ import { currentWeight } from '../core/weight'
 import { kg } from '../ui/format'
 import { Avatar } from './Avatar'
 import { Backdrop } from './Backdrop'
+import { isBloodMoon } from './moon'
+import { challengeOf } from './objectives'
+import { Icon } from '../ui/Icon'
 import { LINES } from './lines'
 import type { PoseName } from './rig'
 import { useGame } from './useGame'
@@ -92,12 +95,16 @@ export function HomeHero() {
     sound.flip()
   }
 
+  const doneToday = data.workouts.some((w) => w.date === d.date)
+  const moon = !doneToday && isBloodMoon(d.date, data.profile)
+  const challenge = useMemo(() => (doneToday ? null : challengeOf(data, d.date)), [data, d.date, doneToday])
+
   const basePose: PoseName = look.mood === 'las' ? 'tired' : 'stand'
   const kgNow = currentWeight(data.weights, data.profile.startWeightKg)
   const { startWeightKg: start, goalWeightKg: goal } = data.profile
 
   return (
-    <section className={`hero bg-${background}`} aria-label="Ton combattant">
+    <section className={`hero bg-${background} ${moon ? 'is-moon' : ''}`} aria-label="Ton combattant">
       <Backdrop id={background} />
       <div className="hero-slash" aria-hidden="true" />
       <div
@@ -132,6 +139,22 @@ export function HomeHero() {
         <div className={`hero-title ${title ? `r-${title.rarity}` : ''}`}>
           {title ? title.name : 'Sans titre · les coffres en cachent'}
         </div>
+        {(moon || challenge) && (
+          <div className="hero-today">
+            {moon && (
+              <div className="hero-event moon">
+                <Icon name="moon" size={16} />
+                <div><b>Lune de sang</b><span>Le match d’aujourd’hui rapporte deux coffres.</span></div>
+              </div>
+            )}
+            {challenge && (
+              <div className="hero-event defi">
+                <Icon name="sparkle" size={16} />
+                <div><b>Défi surprise</b><span>{challenge.label}. Réussi : coffre épique minimum.</span></div>
+              </div>
+            )}
+          </div>
+        )}
         <div className="hero-meters">
           <Meter label="Carrure" value={kg(kgNow)} detail={`/ ${goal} kg`} ratio={look.mass} />
           <Meter label="Force" value={`+${Math.round(look.strength * 50)} %`} detail="1RM" ratio={look.strength} />

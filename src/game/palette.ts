@@ -7,3 +7,6 @@ export function auraColors(rank: number) {
   return { core: '#c9b8b0', mid: '#7a1a2a', outer: '#3a0a12', eye: '#f3eee6' }
 }
 
+
+/** Couleur de rareté des objets du jeu (lueur, titres, cadres). */
+export const RARITY_HEX: Record<import('./items').Rarity, string> = { commun: '#c9c2b8', rare: '#5aa6ff', epique: '#b96bff', legendaire: '#e6b45a' }

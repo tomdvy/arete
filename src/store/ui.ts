@@ -2,6 +2,7 @@
  * État de l'interface (non sauvegardé) : onglet actif, fenêtre ouverte,
  * notifications éphémères, file des animations de récompense.
  */
+import type { ChestRoll } from '../game/loot'
 import { create } from 'zustand'
 import type { WorkoutResult } from '../core/actions'
 import type { EloFrame } from '../core/elo'
@@ -35,6 +36,7 @@ export type Fx =
   | { kind: 'streakLost'; best: number; lost: number }
   | { kind: 'weight'; milestone: number }
   | { kind: 'quests' }
+  | { kind: 'chest'; roll: ChestRoll }
 
 /** Petit gain non bloquant (quêtes, pesée, handstand) affiché près du rang. */
 export interface MiniPr {

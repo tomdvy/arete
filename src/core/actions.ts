@@ -56,13 +56,14 @@ function sanitizeSet(s: ActiveSet): ActiveSet {
     weightKg: Math.max(0, Math.round(s.weightKg * 4) / 4),
     reps: Math.max(0, Math.min(100, Math.round(s.reps))),
     done: s.done,
+    ...(s.done && s.at ? { at: s.at } : {}),
   }
 }
 
-/** Valide (ou dé-valide) une série. */
-export function toggleSetDone(data: AppData, exIndex: number, setIndex: number): AppData {
+/** Valide (ou dé-valide) une série ; `now` horodate la validation (combo du match). */
+export function toggleSetDone(data: AppData, exIndex: number, setIndex: number, now?: number): AppData {
   const s = data.active?.exercises[exIndex]?.sets[setIndex]
-  return s ? updateSet(data, exIndex, setIndex, { done: !s.done }) : data
+  return s ? updateSet(data, exIndex, setIndex, { done: !s.done, at: !s.done ? now : undefined }) : data
 }
 
 export function addSet(data: AppData, exIndex: number): AppData {
@@ -131,7 +132,7 @@ export function finishWorkout(data: AppData, now: Date): { data: AppData; result
     .map((ex) => ({
       exerciseId: ex.exerciseId,
       ...(ex.alternative ? { alternative: ex.alternative } : {}),
-      sets: ex.sets.filter((s) => s.done && s.reps > 0).map(({ weightKg, reps }) => ({ weightKg, reps })),
+      sets: ex.sets.filter((s) => s.done && s.reps > 0).map(({ weightKg, reps, at }) => ({ weightKg, reps, ...(at ? { at } : {}) })),
     }))
     .filter((ex) => ex.sets.length > 0)
   if (exercises.length === 0) return { data: { ...data, active: null }, result: null }

@@ -71,6 +71,8 @@ export interface WeekPlan {
 export interface SetLog {
   weightKg: number
   reps: number
+  /** Heure de validation (ms), pour le combo du match. Absente des anciennes séances. */
+  at?: number
 }
 
 export interface ExerciseLog {

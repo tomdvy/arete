@@ -6,7 +6,7 @@
  * - `onClose` : fermer (bouton Continuer).
  */
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { WorkoutResult } from '../core/actions'
 import { BADGES, badgeContext } from '../core/badges'
 import type { EloFrame } from '../core/elo'
@@ -21,59 +21,13 @@ import { TrophyCard } from '../screens/Trophies'
 import { kg } from '../ui/format'
 import { milestones, modeLabel, rankColor } from '../ui/game'
 import { Icon } from '../ui/Icon'
-import { Button, Kbd } from '../ui/kit'
+import { Continue } from './Continue'
+import { GoalsSummary } from '../game/MatchGoals'
+import { useAfter, usePhases, type FxProps } from './timing'
 import { Emblem } from '../ui/Emblem'
 import { Embers } from './Embers'
 import { PrMeter } from './PrMeter'
 import { netDelta } from './sequence'
-
-export interface FxProps {
-  skip: boolean
-  reduced: boolean
-  onIdle: () => void
-  onClose: () => void
-}
-
-/** Lance `fn` après `ms`, sauf si on passe (alors tout de suite). */
-function useAfter(ms: number, skip: boolean, fn: () => void) {
-  const ref = useRef(fn)
-  useEffect(() => {
-    ref.current = fn
-  })
-  useEffect(() => {
-    if (skip) {
-      ref.current()
-      return
-    }
-    const id = setTimeout(() => ref.current(), ms)
-    return () => clearTimeout(id)
-  }, [ms, skip])
-}
-
-/** Phases successives d'une animation (0, 1, 2…) selon un calendrier en ms. */
-function usePhases(times: number[], skip: boolean, reduced: boolean): number {
-  const [phase, setPhase] = useState(reduced ? times.length : 0)
-  useEffect(() => {
-    if (skip || reduced) {
-      setPhase(times.length)
-      return
-    }
-    const ids = times.map((t, i) => setTimeout(() => setPhase((p) => Math.max(p, i + 1)), t))
-    return () => ids.forEach(clearTimeout)
-    // Le calendrier est constant pour un écran donné.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [skip, reduced])
-  return phase
-}
-
-function Continue({ onClose, label = 'Continuer', show = true }: { onClose: () => void; label?: string; show?: boolean }) {
-  return (
-    <motion.div className="fx-actions" initial={{ opacity: 0, y: 8 }} animate={show ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }} transition={{ duration: 0.25 }}>
-      <Button variant="primary" size="lg" kbd="Entrée" onClick={(e) => { e.stopPropagation(); onClose() }} disabled={!show}>{label}</Button>
-      <span className="tiny faint"><Kbd>Échap</Kbd> passer</span>
-    </motion.div>
-  )
-}
 
 const signedPr = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${Math.abs(n)} PR`
 
@@ -230,6 +184,9 @@ export function MatchEndFx({ result, frames, streak, skip, reduced, onIdle, onCl
               <div className="eyebrow">{week ? 'Semaine complète' : 'Série'}</div>
               <div className="fx-streak-n"><b className="num">{streak}</b> semaine{streak > 1 ? 's' : ''} d’affilée</div>
             </div>
+          </motion.div>
+          <motion.div className="me-card" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: reduced ? 0 : 0.9 }}>
+            <GoalsSummary w={w} reduced={reduced || skip} delay={1.1} />
           </motion.div>
         </section>
 

@@ -14,7 +14,7 @@ import { addDays, today, weekday } from '../core/dates'
 import type { AppData, PlannedSession, Reminder } from '../core/types'
 
 export const REMINDER_LABEL: Record<Reminder['id'], { title: string; body: string }> = {
-  workout: { title: 'Séance du jour', body: 'Le temple t’attend. Une pierre de plus aujourd’hui.' },
+  workout: { title: 'Séance du jour', body: 'Ton match t’attend. Quelques PR de plus aujourd’hui.' },
   weight: { title: 'Pesée', body: 'À jeun, après les toilettes : 10 secondes.' },
   handstand: { title: 'Handstand', body: '10 à 15 minutes contre le mur.' },
   shake: { title: 'Shake', body: 'Ton shake maison : protéines et calories du jour.' },

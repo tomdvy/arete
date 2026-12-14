@@ -1,10 +1,21 @@
 /**
- * Icônes au trait (24 × 24), dessinées pour l'app : style fin et gravé.
+ * Icônes au trait (24 × 24), dessinées pour l'app : style fin, net, géométrique.
  */
 import type { SVGProps } from 'react'
 
 const PATHS = {
   // Onglets
+  home: 'M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-5h4v5',
+  chart: 'M4 4v16h16M7 15l4-4 3 3 6-7',
+  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  command: 'M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6Z',
+  keyboard: 'M3 7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7ZM7 10h.01M11 10h.01M15 10h.01M7 14h10',
+  target: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM12 12h.01',
+  crown: 'M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8Z',
+  star: 'M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 17l-5.6 3 1.3-6.2L3 9.5l6.3-.7L12 3Z',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20 20l-4-4',
+  chest: 'M4 10h16v9H4zM4 10l2-5h12l2 5M12 13v2M9 10V5M15 10V5',
+  skip: 'M6 5l9 7-9 7V5ZM18 5v14',
   today: 'M4 20h16M6 20V10M10 20V10M14 20V10M18 20V10M3 10h18M12 3l9 5H3l9-5Z',
   dumbbell: 'M3 10v4M6 7v10M9 9v6M9 12h6M15 9v6M18 7v10M21 10v4',
   scale: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM8 9a4 4 0 0 1 8 0M12 9l1.6-2.2',

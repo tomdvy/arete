@@ -177,14 +177,14 @@ export interface Profile {
   preferredSlot: Slot
 }
 
-export type Quality = 'auto' | 'high' | 'medium' | 'low'
+/** Animations : suivre le réglage du Mac, toujours complètes, ou version sobre. */
+export type MotionPref = 'auto' | 'full' | 'reduced'
 
 export interface Settings {
   sound: boolean
   haptics: boolean
-  quality: Quality
-  /** La visite d'intro a déjà été faite → accès direct possible. */
-  introSeen: boolean
+  /** Animations complètes ou sobres (« mouvement réduit »). */
+  motion: MotionPref
   reminders: Reminder[]
 }
 
@@ -233,7 +233,7 @@ export interface AppData {
   checklist: Record<ISODate, DailyChecklist>
   calories: CalorieChange[]
   schedules: Record<ISODate, WeekSchedule>
-  /** Semaines protégées par une « Trêve olympique » (lundis). */
+  /** Semaines protégées par une bouclier (trêve) (lundis). */
   truces: ISODate[]
   /** Badges débloqués : id → date (on garde la date du premier déblocage). */
   badges: Record<string, ISODate>

@@ -1,78 +1,82 @@
 /**
- * État de l'interface (non sauvegardé) : onglet actif, feuilles ouvertes,
- * notifications éphémères, célébrations.
+ * État de l'interface (non sauvegardé) : onglet actif, fenêtre ouverte,
+ * notifications éphémères, file des animations de récompense.
  */
 import { create } from 'zustand'
 import type { WorkoutResult } from '../core/actions'
+import type { EloFrame } from '../core/elo'
 
-export type Tab = 'today' | 'workouts' | 'body' | 'handstand' | 'pantheon'
+/** Onglets de la barre latérale, dans l'ordre des raccourcis 1 à 7. */
+export type Tab = 'home' | 'play' | 'planning' | 'body' | 'balance' | 'career' | 'trophies'
+export const TAB_ORDER: Tab[] = ['home', 'play', 'planning', 'body', 'balance', 'career', 'trophies']
 
-export type SheetId =
+export type ModalId =
+  | { id: 'lobby' }
   | { id: 'weigh' }
-  | { id: 'week' }
   | { id: 'settings' }
   | { id: 'exercise'; exerciseId: string }
-  | { id: 'startWorkout' }
   | { id: 'badge'; badgeId: string }
   | { id: 'review'; weekStart: string }
-  | { id: 'ranks' }
+  | { id: 'palette' }
+  | { id: 'shortcuts' }
 
-export type Celebration =
-  | { kind: 'workout'; result: WorkoutResult }
+/**
+ * Animations de récompense, jouées une par une dans l'ordre d'arrivée.
+ * Chacune se passe d'un clic ou d'Échap.
+ */
+export type Fx =
+  | { kind: 'matchEnd'; result: WorkoutResult }
+  | { kind: 'elo'; frames: EloFrame[]; nextHint?: string }
+  | { kind: 'promotion'; fromTier: number; toTier: number }
+  | { kind: 'demotion'; fromTier: number; toTier: number }
   | { kind: 'stage'; stage: number }
-  | { kind: 'badge'; badgeIds: string[] }
+  | { kind: 'badges'; ids: string[] }
+  | { kind: 'streakLost'; best: number; lost: number }
+  | { kind: 'weight'; milestone: number }
+  | { kind: 'quests' }
 
 export interface Toast {
   id: number
   text: string
   icon?: string
+  tone?: 'win' | 'loss' | 'gold'
 }
 
 interface UIState {
-  /** null = intro / chargement. */
   tab: Tab
-  mode: 'loading' | 'intro' | 'app'
-  sheet: SheetId | null
-  celebration: Celebration | null
+  modal: ModalId | null
+  fx: Fx[]
   toasts: Toast[]
-  /** Scène 3D prête (premier rendu effectué) et progression du chargement (0–1). */
-  sceneReady: boolean
-  sceneProgress: number
-  setScene: (patch: { sceneReady?: boolean; sceneProgress?: number }) => void
-  /** Écran de séance en cours affiché (sinon réduit). */
+  /** Écran de séance en cours affiché (sinon réduit dans la barre du haut). */
   workoutOpen: boolean
   setWorkoutOpen: (open: boolean) => void
   setTab: (tab: Tab) => void
-  setMode: (mode: UIState['mode']) => void
-  openSheet: (sheet: SheetId) => void
-  closeSheet: () => void
-  celebrate: (c: Celebration) => void
-  endCelebration: () => void
-  toast: (text: string, icon?: string) => void
+  openModal: (m: ModalId) => void
+  closeModal: () => void
+  /** Ajoute des animations à la file. */
+  pushFx: (...items: Fx[]) => void
+  /** Retire l'animation en cours (passée ou terminée). */
+  nextFx: () => void
+  toast: (text: string, icon?: string, tone?: Toast['tone']) => void
 }
 
 let toastId = 0
 
 export const useUI = create<UIState>((set) => ({
-  tab: 'today',
-  mode: 'loading',
-  sheet: null,
-  celebration: null,
+  tab: 'home',
+  modal: null,
+  fx: [],
   toasts: [],
   workoutOpen: false,
-  sceneReady: false,
-  sceneProgress: 0,
-  setScene: (patch) => set(patch),
   setWorkoutOpen: (workoutOpen) => set({ workoutOpen }),
   setTab: (tab) => set({ tab }),
-  setMode: (mode) => set({ mode }),
-  openSheet: (sheet) => set({ sheet }),
-  closeSheet: () => set({ sheet: null }),
-  celebrate: (celebration) => set({ celebration }),
-  endCelebration: () => set({ celebration: null }),
-  toast: (text, icon) => {
+  openModal: (modal) => set({ modal }),
+  closeModal: () => set({ modal: null }),
+  pushFx: (...items) => set((s) => ({ fx: [...s.fx, ...items] })),
+  nextFx: () => set((s) => ({ fx: s.fx.slice(1) })),
+  toast: (text, icon, tone) => {
     const id = ++toastId
-    set((s) => ({ toasts: [...s.toasts, { id, text, icon }] }))
-    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), 2800)
+    set((s) => ({ toasts: [...s.toasts.slice(-3), { id, text, icon, tone }] }))
+    setTimeout(() => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })), 3200)
   },
 }))

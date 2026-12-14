@@ -20,7 +20,7 @@ describe('badges', () => {
     expect(got).toEqual(expect.arrayContaining(['first-workout', 'first-week', 'record-1', 'kg-1']))
     expect(got).not.toContain('kg-3')
   })
-  it('le retour d’Ulysse : semaine complète après une semaine ratée', () => {
+  it('le retour : semaine complète après une semaine ratée', () => {
     const d = fresh()
     const wk = (m: string, n: number) => [0, 2, 4].slice(0, n).map((x) => workout(addDays(m, x)))
     d.workouts = [...wk('2027-01-04', 3), ...wk('2027-01-11', 1), ...wk('2027-01-18', 3)]

@@ -1,82 +1,77 @@
 /*
- * Arétè — jetons de design.
- * Grèce antique premium : marbre, or, bronze, noir d'obsidienne, bleu égéen.
+ * Jetons de design — HUD compétitif sombre (voir docs/DA.md).
+ * Toutes les couleurs de l'interface viennent d'ici.
  */
-
-/*
- * Chiffres des titres : Cinzel dessine le « 1 » comme un « I » romain
- * (« Cycle 1 » se lisait « Cycle I »). Cette police ne couvre QUE les chiffres
- * (unicode-range) et reprend ceux d'Inter ; placée avant Cinzel dans la pile,
- * elle laisse les lettres gravées intactes.
- */
-@font-face {
-  font-family: 'Arete Digits';
-  src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
-  font-weight: 100 900;
-  font-display: swap;
-  unicode-range: U+0030-0039;
-}
 :root {
-  /* Fonds */
-  --obsidian: #0b0a09;
-  --obsidian-2: #14110e;
-  --obsidian-3: #1c1814;
+  /* Fonds et surfaces (du plus profond au plus haut) */
+  --bg: #0b0e14;
+  --bg-2: #121722;
+  --surface-1: #161c28;
+  --surface-2: #1c2333;
+  --surface-3: #252e42;
+  --line: rgba(150, 170, 210, 0.12);
+  --line-2: rgba(150, 170, 210, 0.22);
+  --line-3: rgba(150, 170, 210, 0.36);
 
-  /* Textes (contraste vérifié sur fond sombre) */
-  --marble: #f2eee6;
-  --marble-2: #cfc8bb;
-  --marble-3: #a9a296;
-  --marble-4: #6f695f;
+  /* Texte (contrastes mesurés sur --surface-1) */
+  --text: #e8ecf3;
+  --text-2: #a3adbf;
+  --text-3: #7b869a;
+  --text-4: #556076;
 
-  /* Accents */
-  --gold: #d4af63;
-  --gold-light: #ebd39a;
-  --gold-deep: #9c7a36;
-  --bronze: #9a6433;
-  --bronze-light: #c08552;
-  --aegean: #3a86c2;
-  --aegean-light: #7fb4dd;
-  --terracotta: #c8664a;
-  --olive: #8fa35a;
+  /* Accent : agir */
+  --accent: #2ee6d0;
+  --accent-2: #0fb5a3;
+  --accent-ink: #04201c;
+  --accent-soft: rgba(46, 230, 208, 0.12);
+  --accent-glow: rgba(46, 230, 208, 0.35);
 
-  /* Couleurs de données (validées : daltonisme, contraste, bande de luminosité) */
-  --data-gold: #bf9447;
-  --data-blue: #3a86c2;
+  /* Or : briller (rangs, promotions, trophées) */
+  --gold: #f2b950;
+  --gold-2: #c98f2a;
+  --gold-soft: rgba(242, 185, 80, 0.12);
 
-  /* Verre fumé */
-  --glass: rgba(18, 16, 13, 0.62);
-  --glass-strong: rgba(14, 12, 10, 0.86);
-  --glass-line: rgba(212, 175, 99, 0.2);
-  --glass-line-strong: rgba(212, 175, 99, 0.45);
-  --hairline: rgba(242, 238, 230, 0.08);
+  /* Statuts — réservés aux gains / pertes / avertissements */
+  --win: #4ade80;
+  --win-soft: rgba(74, 222, 128, 0.12);
+  --loss: #ff5a5f;
+  --loss-soft: rgba(255, 90, 95, 0.12);
+  --warn: #ffb547;
+  --warn-soft: rgba(255, 181, 71, 0.12);
 
-  /* Formes */
-  --radius-sm: 10px;
-  --radius: 18px;
-  --radius-lg: 26px;
-  --shadow: 0 18px 50px -18px rgba(0, 0, 0, 0.75), 0 2px 8px rgba(0, 0, 0, 0.35);
-  --glow-gold: 0 0 0 1px rgba(212, 175, 99, 0.5), 0 8px 30px -6px rgba(212, 175, 99, 0.45);
+  /* Couleurs des rangs */
+  --rank-fer: #8d96a6;
+  --rank-bronze: #cd8a55;
+  --rank-argent: #c8d3e0;
+  --rank-or: #f2b950;
+  --rank-platine: #3fd9c3;
+  --rank-diamant: #8f7cff;
+  --rank-olympien: #ff7a45;
+  --rank-arete: #fff1c9;
+
+  /* Raretés des trophées */
+  --rare-commun: #9aa6b8;
+  --rare-rare: #4ea8ff;
+  --rare-epique: #b56bff;
+  --rare-legendaire: #f2b950;
 
   /* Typographie */
-  --font-display: 'Arete Digits', 'Cinzel', 'EB Garamond', 'Trajan Pro', Georgia, serif;
-  --font-quote: 'Cormorant Garamond', Georgia, serif;
-  --font-ui: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-display: 'Chakra Petch', 'Inter Variable', system-ui, sans-serif;
+  --font-ui: 'Inter Variable', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  /* Espacements */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
+  /* Géométrie */
+  --cut: 10px;
+  --cut-sm: 6px;
+  --radius: 6px;
+  --sidebar: 232px;
+  --topbar: 64px;
 
-  /* Barre d'onglets */
-  --tabbar-h: 68px;
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-top: env(safe-area-inset-top, 0px);
+  /* Mouvement */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --fast: 150ms;
+  --mid: 220ms;
+  --slow: 300ms;
 
-  /* Animations */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  color-scheme: dark;
 }

@@ -1,5 +1,5 @@
 /**
- * Badges : médailles et trophées grecs.
+ * Badges : trophées à débloquer (rareté commun → légendaire).
  * Chaque badge a une matière (bronze → argent → or → olympien) et une forme
  * qui sera rendue en 3D dans la salle des trophées.
  */
@@ -54,21 +54,21 @@ export const BADGES: Badge[] = [
   b('first-workout', 'Premier pas', 'Terminer ta première séance.', 'bronze', 'torch', 'regularite', (c) => c.workouts, 1),
   b('first-week', 'Semaine complète', 'Faire tes 3 séances dans une même semaine.', 'bronze', 'laurel', 'regularite', (c) => c.totalComplete, 1),
   b('streak-4', 'Un mois sans faille', '4 semaines complètes d’affilée.', 'argent', 'laurel', 'regularite', (c) => c.bestStreak, 4),
-  b('weeks-12', 'Douze travaux', '12 semaines complètes au total, comme les travaux d’Héraclès.', 'argent', 'column', 'regularite', (c) => c.totalComplete, 12),
+  b('weeks-12', 'Douze semaines', '12 semaines complètes au total : une saison entière.', 'argent', 'column', 'regularite', (c) => c.totalComplete, 12),
   b('streak-12', 'Le cycle parfait', '12 semaines complètes d’affilée.', 'or', 'laurel', 'regularite', (c) => c.bestStreak, 12),
   b('streak-26', 'Six mois de fer', '26 semaines complètes d’affilée.', 'or', 'wreath', 'regularite', (c) => c.bestStreak, 26),
   b('streak-52', 'Une année de légende', '52 semaines complètes d’affilée.', 'olympien', 'wreath', 'regularite', (c) => c.bestStreak, 52),
   b('busy-week', 'Dans la tempête', 'Tenir 3 séances pendant une semaine chargée.', 'bronze', 'helmet', 'regularite', (c) => c.busyWeeksDone, 1),
-  b('comeback', 'Le retour d’Ulysse', 'Refaire une semaine complète juste après une semaine ratée.', 'bronze', 'owl', 'regularite', (c) => c.comebacks, 1),
-  b('workouts-10', 'Dix offrandes', '10 séances terminées.', 'bronze', 'amphora', 'regularite', (c) => c.workouts, 10),
-  b('workouts-50', 'Cinquante offrandes', '50 séances terminées.', 'argent', 'amphora', 'regularite', (c) => c.workouts, 50),
-  b('workouts-100', 'L’hécatombe', '100 séances terminées. Les Grecs offraient cent bœufs aux dieux.', 'or', 'amphora', 'regularite', (c) => c.workouts, 100),
-  b('workouts-250', 'Pilier du temple', '250 séances terminées.', 'olympien', 'column', 'regularite', (c) => c.workouts, 250),
+  b('comeback', 'Le retour', 'Refaire une semaine complète juste après une semaine ratée.', 'bronze', 'owl', 'regularite', (c) => c.comebacks, 1),
+  b('workouts-10', 'Dix matchs', '10 séances terminées.', 'bronze', 'amphora', 'regularite', (c) => c.workouts, 10),
+  b('workouts-50', 'Cinquante matchs', '50 séances terminées.', 'argent', 'amphora', 'regularite', (c) => c.workouts, 50),
+  b('workouts-100', 'Centurion', '100 séances terminées.', 'or', 'amphora', 'regularite', (c) => c.workouts, 100),
+  b('workouts-250', 'Vétéran', '250 séances terminées.', 'olympien', 'column', 'regularite', (c) => c.workouts, 250),
 
   // ----- Force -----
   b('record-1', 'Premier record', 'Battre un record personnel.', 'bronze', 'discus', 'force', (c) => c.records, 1),
   b('record-10', 'Dix records', 'Battre 10 records personnels.', 'argent', 'discus', 'force', (c) => c.records, 10),
-  b('record-50', 'Force d’Héraclès', 'Battre 50 records personnels.', 'or', 'discus', 'force', (c) => c.records, 50),
+  b('record-50', 'Machine à records', 'Battre 50 records personnels.', 'or', 'discus', 'force', (c) => c.records, 50),
 
   // ----- Corps -----
   b('kg-1', 'Premier kilo', 'Prendre 1 kg (moyenne de la semaine).', 'bronze', 'laurel', 'corps', (c) => c.gainedKg, 1),
@@ -78,7 +78,7 @@ export const BADGES: Badge[] = [
     id: 'goal', name: 'Reconstruit', description: 'Atteindre ton objectif de poids.', tier: 'olympien', shape: 'wreath', family: 'corps',
     check: (c) => c.goalReached, progress: (c) => (c.goalReached ? 1 : 0),
   },
-  b('checklist-7', 'Hygiène spartiate', '7 jours d’affilée avec la check-list complète.', 'argent', 'owl', 'corps', (c) => c.checklistRun, 7),
+  b('checklist-7', 'Hygiène de pro', '7 jours d’affilée avec la check-list complète.', 'argent', 'owl', 'corps', (c) => c.checklistRun, 7),
 
   // ----- Handstand -----
   b('stage-1', 'Premier appui', 'Valider le pike hold.', 'bronze', 'torch', 'handstand', (c) => c.stage, 1),

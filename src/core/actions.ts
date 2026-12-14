@@ -7,7 +7,7 @@ import { earnedBadges } from './badges'
 import { today as todayISO, weekStart } from './dates'
 import { buildSession } from './program'
 import { effectiveWeek, isDeload, lastPerformance, prefillSets, recordsOfWorkout, type PersonalRecord } from './progression'
-import type { ActiveSet, ActiveWorkout, AppData, DailyChecklist, ISODate, PlannedSession, Profile, SessionType, Settings, WeekSchedule } from './types'
+import type { ActiveSet, ActiveWorkout, AppData, DailyChecklist, ISODate, PlannedSession, Profile, SessionType, Settings, WeekSchedule, WorkoutLog } from './types'
 import { emptySchedule, planFromData } from './planner'
 import { eloState, type EloSnap } from './elo'
 import { computeXP, type Tier } from './xp'
@@ -108,6 +108,8 @@ export function cancelWorkout(data: AppData): AppData {
 
 export interface WorkoutResult {
   workoutId: string
+  /** Le match enregistré (pour l'écran de fin de match). */
+  workout: WorkoutLog
   xp: number
   records: PersonalRecord[]
   newBadges: string[]
@@ -147,6 +149,7 @@ export function finishWorkout(data: AppData, now: Date): { data: AppData; result
     data: next,
     result: {
       workoutId: workout.id,
+      workout,
       xp: computeXP(next, date).byWorkout[workout.id] ?? 0,
       records: recordsOfWorkout(next, workout.id),
       newBadges,
@@ -236,7 +239,7 @@ export function ensureWeekPlan(data: AppData, now: Date): AppData {
   return applyPlan(data, monday, sessions)
 }
 
-/** Pose ou retire une Trêve olympique sur une semaine. */
+/** Pose ou retire un bouclier (trêve) sur une semaine. */
 export function toggleTruce(data: AppData, monday: ISODate): AppData {
   const ws = weekStart(monday)
   return {

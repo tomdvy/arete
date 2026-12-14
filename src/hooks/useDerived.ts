@@ -1,12 +1,13 @@
 /**
- * Données calculées partagées par les écrans (XP, rang, plan du jour…).
- * Recalculées seulement quand les données changent ou quand la date change.
+ * Données calculées partagées par les écrans (classement, plan du jour…).
+ * Recalculées seulement quand les données changent ou quand l'heure change.
  */
 import { useEffect, useMemo, useState } from 'react'
 import { today } from '../core/dates'
+import { eloState } from '../core/elo'
 import { regularity } from '../core/streak'
 import { todayPlan, weekSummary } from '../core/summary'
-import { computeXP, rankState, sessionsToNext, trialStats } from '../core/xp'
+import { computeXP, sessionsToNext } from '../core/xp'
 import { useStore } from '../store/useStore'
 
 /** Horloge qui change toutes les minutes (suffisant pour les dates et créneaux). */
@@ -32,15 +33,15 @@ export function useDerived() {
   return useMemo(() => {
     const at = new Date(now)
     const xp = computeXP(data, date)
-    const stats = trialStats(data, date)
-    const rank = rankState(xp.total, stats)
+    const elo = eloState(data, date)
     return {
       now: at,
       date,
       xp,
-      stats,
-      rank,
-      sessionsToNext: sessionsToNext(xp, rank),
+      /** Classement (elo qui monte et qui descend). */
+      elo,
+      rank: elo.rank,
+      sessionsToNext: sessionsToNext(xp, elo.rank),
       reg: regularity(data, date),
       plan: todayPlan(data, at, date),
       week: weekSummary(data, date),
@@ -49,3 +50,5 @@ export function useDerived() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, date, hour])
 }
+
+export type Derived = ReturnType<typeof useDerived>

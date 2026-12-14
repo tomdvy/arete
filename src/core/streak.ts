@@ -2,8 +2,7 @@
  * Régularité : une semaine est « complète » avec 3 séances (les séances
  * raccourcies de semaine chargée comptent).
  *
- * La « Trêve olympique » (ἐκεχειρία) : pendant les Jeux, les cités grecques
- * suspendaient les guerres. Ici, une trêve protège le streak pendant une
+ * Le « bouclier » (appelé trêve dans les données) protège la série pendant une
  * semaine impossible (maladie, partiels, vacances sans salle) : la semaine
  * ne casse pas la série, mais ne l'allonge pas non plus.
  * On commence avec 1 trêve, on en gagne 1 toutes les 6 semaines complètes,

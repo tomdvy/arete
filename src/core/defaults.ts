@@ -33,8 +33,7 @@ export function createDefaultData(now: Date = new Date()): AppData {
     settings: {
       sound: true,
       haptics: true,
-      quality: 'auto',
-      introSeen: false,
+      motion: 'auto',
       reminders: DEFAULT_REMINDERS,
     },
     workouts: [],

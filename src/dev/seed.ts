@@ -17,7 +17,6 @@ export function seedData(weeks = 6): AppData {
   const d = createDefaultData()
   const monday0 = addDays(weekStart(today()), -weeks * 7)
   d.profile.programStart = monday0
-  d.settings.introSeen = true
   let n = 0
   let type: SessionType = 'A'
   const loads = { ...START }

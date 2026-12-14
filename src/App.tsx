@@ -1,50 +1,53 @@
 /**
- * Arétè — coquille de l'application.
+ * Arétè — cadre de l'application Mac.
  *
- * Couches (de bas en haut) :
- * 1. la scène 3D du temple (plein écran) ;
- * 2. un voile dégradé pour la lisibilité ;
- * 3. l'écran de l'onglet actif (panneaux en verre fumé) ;
- * 4. barre d'onglets, feuilles, séance en cours, célébrations, toasts.
+ * Barre latérale (onglets 1 à 7) | barre du haut (saison, série, LANCER)
+ * + écran de l'onglet actif. Par-dessus : match en cours (plein écran),
+ * fenêtres (⌘K, pesée, réglages…), animations de récompense, notifications.
  */
-import { AnimatePresence, motion } from 'motion/react'
-import { lazy, Suspense, useEffect, useRef } from 'react'
-import { startAmbience } from './lib/feedback'
+import { AnimatePresence, MotionConfig, motion } from 'motion/react'
+import { useEffect, useRef } from 'react'
+import { FxLayer } from './fx/FxLayer'
+import { useShortcuts } from './hooks/useShortcuts'
 import { startReminderLoop } from './lib/notifications'
 import { requestPersistence } from './store/storage'
 import { useStore } from './store/useStore'
 import { useUI, type Tab } from './store/ui'
-import { LivePill, TabBar, Toasts } from './ui/Chrome'
-import { SilentBoundary } from './ui/ErrorBoundary'
+import { CommandPalette, ShortcutsModal, Sidebar, Toasts, TopBar } from './ui/Chrome'
 import { ActiveWorkout } from './screens/ActiveWorkout'
-import { Body, WeighSheet } from './screens/Body'
-import { Celebration } from './screens/Celebration'
-import { Handstand } from './screens/Handstand'
-import { BadgeSheet, Pantheon, RanksSheet } from './screens/Pantheon'
-import { ReviewSheet, SettingsSheet } from './screens/Settings'
-import { Today } from './screens/Today'
-import { WeekSheet } from './screens/Week'
-import { ExerciseSheet, StartWorkoutSheet, Workouts } from './screens/Workouts'
-import { Loader } from './screens/Loader'
-
-const TempleScene = lazy(() => import('./scene/TempleScene'))
-// La visite (et ScrollTrigger) n'est chargée que si on la lance.
-const Intro = lazy(() => import('./screens/Intro').then((m) => ({ default: m.Intro })))
+import { Balance } from './screens/Balance'
+import { Body, WeighModal } from './screens/Body'
+import { Career } from './screens/Career'
+import { Home } from './screens/Home'
+import { Planning } from './screens/Planning'
+import { ExerciseModal, LobbyModal, Play } from './screens/Play'
+import { ReviewModal, SettingsModal } from './screens/Settings'
+import { BadgeModal, Trophies } from './screens/Trophies'
 
 const SCREENS: Record<Tab, () => React.JSX.Element> = {
-  today: Today,
-  workouts: Workouts,
+  home: Home,
+  play: Play,
+  planning: Planning,
   body: Body,
-  handstand: Handstand,
-  pantheon: Pantheon,
+  balance: Balance,
+  career: Career,
+  trophies: Trophies,
+}
+
+/** « Mouvement réduit » : réglage de l'app, ou celui du Mac en mode automatique. */
+function useReducedMotion(): boolean {
+  const pref = useStore((s) => s.data.settings.motion)
+  const media = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  return pref === 'reduced' || (pref === 'auto' && media)
 }
 
 export default function App() {
   const hydrated = useStore((s) => s.hydrated)
   const open = useStore((s) => s.open)
-  const mode = useUI((s) => s.mode)
   const tab = useUI((s) => s.tab)
   const scroller = useRef<HTMLDivElement>(null)
+  const reduced = useReducedMotion()
+  useShortcuts()
 
   // Ouverture : phrase du jour, planning auto, rappels, stockage persistant.
   useEffect(() => {
@@ -54,17 +57,9 @@ export default function App() {
     return startReminderLoop(() => useStore.getState().data)
   }, [hydrated, open])
 
-  // L'ambiance sonore ne peut démarrer qu'après un geste de l'utilisateur.
+  // Raccourcis de l'icône (menu du Dock) : ?action=workout|weigh, exécutés une fois.
   useEffect(() => {
-    const go = () => startAmbience()
-    window.addEventListener('pointerdown', go, { once: true })
-    return () => window.removeEventListener('pointerdown', go)
-  }, [])
-
-  // Raccourcis de l'icône (appui long sur l'écran d'accueil) : ?action=workout|weigh.
-  // L'action est exécutée une seule fois, à l'arrivée dans l'application.
-  useEffect(() => {
-    if (mode !== 'app') return
+    if (!hydrated) return
     const params = new URLSearchParams(location.search)
     const action = params.get('action')
     if (!action) return
@@ -73,12 +68,12 @@ export default function App() {
     const ui = useUI.getState()
     if (action === 'workout') {
       if (useStore.getState().data.active) ui.setWorkoutOpen(true)
-      else ui.openSheet({ id: 'startWorkout' })
+      else ui.openModal({ id: 'lobby' })
     } else if (action === 'weigh') {
       ui.setTab('body')
-      ui.openSheet({ id: 'weigh' })
+      ui.openModal({ id: 'weigh' })
     }
-  }, [mode])
+  }, [hydrated])
 
   // Nouvel onglet → retour en haut.
   useEffect(() => {
@@ -87,53 +82,42 @@ export default function App() {
 
   const Screen = SCREENS[tab]
   return (
-    <div className="app">
-      <div className="scene-layer">
-        <SilentBoundary onError={() => useUI.getState().setScene({ sceneReady: true, sceneProgress: 1 })}>
-          <Suspense fallback={null}>
-            {hydrated && <TempleScene />}
-          </Suspense>
-        </SilentBoundary>
-      </div>
-      <div className="scene-veil" style={{ opacity: mode === 'app' ? 1 : 0, transition: 'opacity 1s' }} />
-
-      <AnimatePresence>{mode === 'loading' && <Loader key="loader" />}</AnimatePresence>
-      <Suspense fallback={null}>
-        <AnimatePresence>{mode === 'intro' && <Intro key="intro" />}</AnimatePresence>
-      </Suspense>
-
-      {mode === 'app' && (
-        <>
-          <div className="screen" ref={scroller}>
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={tab}
-                className="screen-inner"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, transition: { duration: 0.18 } }}
-              >
-                <div className="scene-window" />
-                <Screen />
-              </motion.div>
-            </AnimatePresence>
+    <MotionConfig reducedMotion={reduced ? 'always' : 'never'}>
+      <div className={`shell ${reduced ? 'reduced' : ''}`}>
+        <Sidebar />
+        <div className="main">
+          <TopBar />
+          <div className="content" ref={scroller}>
+            {hydrated ? (
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={tab}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, transition: { duration: 0.12 } }}
+                  transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+                >
+                  <Screen />
+                </motion.div>
+              </AnimatePresence>
+            ) : (
+              <div className="booting"><span className="boot-bar" /></div>
+            )}
           </div>
-          <TabBar />
-          <LivePill />
-        </>
-      )}
+        </div>
 
-      <ActiveWorkout />
-      <StartWorkoutSheet />
-      <ExerciseSheet />
-      <WeighSheet />
-      <WeekSheet />
-      <SettingsSheet />
-      <ReviewSheet />
-      <BadgeSheet />
-      <RanksSheet />
-      <Celebration />
-      <Toasts />
-    </div>
+        <ActiveWorkout />
+        <LobbyModal />
+        <ExerciseModal />
+        <WeighModal />
+        <SettingsModal />
+        <ReviewModal />
+        <BadgeModal />
+        <CommandPalette />
+        <ShortcutsModal />
+        <FxLayer />
+        <Toasts />
+      </div>
+    </MotionConfig>
   )
 }

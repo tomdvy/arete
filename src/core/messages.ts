@@ -105,7 +105,7 @@ export function currentSituation(
   if (todays.length > 0) return { context: 'workoutDone', headline: 'Séance faite aujourd’hui' }
 
   if (previousOpen > 0 && diffDays(todayISO(new Date(previousOpen)), today) >= 3) {
-    return { context: 'absent', headline: 'Bon retour au temple' }
+    return { context: 'absent', headline: 'Bon retour dans l’arène' }
   }
 
   const schedule = data.schedules[weekStart(today)]

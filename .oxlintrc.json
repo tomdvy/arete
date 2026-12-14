@@ -7,17 +7,6 @@
   },
   "overrides": [
     {
-      // Scène 3D : React Three Fiber modifie volontairement les objets three.js
-      // dans useFrame (positions, uniformes…) sans passer par React — c'est
-      // l'usage recommandé pour l'animation à 60 i/s. Les règles du React
-      // Compiler (non utilisé ici) n'ont pas de sens pour ces fichiers.
-      "files": ["src/scene/**"],
-      "rules": {
-        "react/immutability": "off",
-        "react/only-export-components": "off"
-      }
-    },
-    {
       // Feuilles qui se réinitialisent à l'ouverture : un setState dans un effet
       // déclenché par `open` est voulu (et ne boucle pas).
       "files": ["src/screens/**"],

@@ -38,7 +38,7 @@ const PAD = { top: 18, right: 52, bottom: 26, left: 8 }
 
 export function LineChart({
   series, seriesLabel, dots = [], band = [], bandLabel, reference, unit, decimals = 1, height = 210,
-  color = 'var(--data-blue)', from, to, formatValue,
+  color = 'var(--accent)', from, to, formatValue,
 }: Props) {
   const wrap = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(340)
@@ -113,8 +113,8 @@ export function LineChart({
       >
         <defs>
           <pattern id="band-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <rect width="6" height="6" fill="rgba(191,148,71,0.12)" />
-            <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(191,148,71,0.25)" strokeWidth="1" />
+            <rect width="6" height="6" fill="rgba(46,230,208,0.08)" />
+            <line x1="0" y1="0" x2="0" y2="6" stroke="rgba(46,230,208,0.22)" strokeWidth="1" />
           </pattern>
           <linearGradient id="line-fade" x1="0" x2="0" y1="0" y2="1">
             <stop offset="0" stopColor={color} stopOpacity="0.22" />
@@ -125,8 +125,8 @@ export function LineChart({
         {/* Grille horizontale discrète + graduations à droite */}
         {geo.ticks.map((t) => (
           <g key={t}>
-            <line x1={PAD.left} x2={width - PAD.right} y1={sy(t)} y2={sy(t)} stroke="rgba(242,238,230,0.07)" />
-            <text x={width - PAD.right + 8} y={sy(t) + 4} fontSize="11" fill="var(--marble-3)" className="num">{fmt(t)}</text>
+            <line x1={PAD.left} x2={width - PAD.right} y1={sy(t)} y2={sy(t)} stroke="var(--line)" />
+            <text x={width - PAD.right + 8} y={sy(t) + 4} fontSize="11" fill="var(--text-3)" className="num">{fmt(t)}</text>
           </g>
         ))}
 
@@ -137,12 +137,12 @@ export function LineChart({
         {reference && (
           <g>
             <line x1={PAD.left} x2={width - PAD.right} y1={sy(reference.value)} y2={sy(reference.value)} stroke="var(--gold)" strokeDasharray="2 5" strokeLinecap="round" strokeWidth="1.5" />
-            <text x={PAD.left + 2} y={sy(reference.value) - 6} fontSize="11" fill="var(--gold-light)" fontWeight="600">{reference.label}</text>
+            <text x={PAD.left + 2} y={sy(reference.value) - 6} fontSize="11" fill="var(--gold)" fontWeight="600">{reference.label}</text>
           </g>
         )}
 
         {/* Points secondaires */}
-        {dots.map((p, i) => <circle key={i} cx={sx(p.date)} cy={sy(p.value)} r="2.5" fill="rgba(242,238,230,0.35)" />)}
+        {dots.map((p, i) => <circle key={i} cx={sx(p.date)} cy={sy(p.value)} r="2.5" fill="rgba(163,173,191,0.45)" />)}
 
         {/* Série principale */}
         {series.length > 1 && (
@@ -151,9 +151,9 @@ export function LineChart({
         <path d={path} fill="none" stroke={color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
         {last && (
           <>
-            <circle cx={sx(last.date)} cy={sy(last.value)} r="6" fill={color} stroke="var(--obsidian-2)" strokeWidth="2" />
+            <circle cx={sx(last.date)} cy={sy(last.value)} r="6" fill={color} stroke="var(--surface-1)" strokeWidth="2" />
             {hover === null && (
-              <text x={Math.min(sx(last.date), width - PAD.right - 4)} y={sy(last.value) - 12} textAnchor="end" fontSize="12.5" fontWeight="700" fill="var(--marble)" className="num">
+              <text x={Math.min(sx(last.date), width - PAD.right - 4)} y={sy(last.value) - 12} textAnchor="end" fontSize="12.5" fontWeight="700" fill="var(--text)" className="num">
                 {fmt(last.value)} {unit}
               </text>
             )}
@@ -161,14 +161,14 @@ export function LineChart({
         )}
 
         {/* Axe X : début et fin */}
-        <text x={PAD.left} y={height - 6} fontSize="11" fill="var(--marble-3)">{formatDayMonth(geo.x0)}</text>
-        <text x={width - PAD.right} y={height - 6} fontSize="11" fill="var(--marble-3)" textAnchor="end">{formatDayMonth(geo.x1)}</text>
+        <text x={PAD.left} y={height - 6} fontSize="11" fill="var(--text-3)">{formatDayMonth(geo.x0)}</text>
+        <text x={width - PAD.right} y={height - 6} fontSize="11" fill="var(--text-3)" textAnchor="end">{formatDayMonth(geo.x1)}</text>
 
         {/* Réticule */}
         {h && (
           <g pointerEvents="none">
-            <line x1={sx(h.date)} x2={sx(h.date)} y1={PAD.top} y2={PAD.top + geo.ih} stroke="rgba(242,238,230,0.35)" strokeDasharray="3 3" />
-            <circle cx={sx(h.date)} cy={sy(h.value)} r="6" fill={color} stroke="var(--marble)" strokeWidth="2" />
+            <line x1={sx(h.date)} x2={sx(h.date)} y1={PAD.top} y2={PAD.top + geo.ih} stroke="var(--line-3)" strokeDasharray="3 3" />
+            <circle cx={sx(h.date)} cy={sy(h.value)} r="6" fill={color} stroke="var(--text)" strokeWidth="2" />
           </g>
         )}
       </svg>
@@ -181,13 +181,13 @@ export function LineChart({
             top: Math.max(sy(h.value) - 62, 0),
           }}
         >
-          <div className="tiny muted">{formatDayMonth(h.date)}</div>
+          <div className="tiny faint">{formatDayMonth(h.date)}</div>
           <div className="num" style={{ fontWeight: 700 }}>{fmt(h.value)} {unit}</div>
         </div>
       )}
 
       {bandLabel && bandPath && (
-        <div className="row tiny muted" style={{ marginTop: 6, gap: 14 }}>
+        <div className="row tiny faint" style={{ marginTop: 6, gap: 14 }}>
           <span className="row" style={{ gap: 6 }}><span className="legend-swatch" style={{ background: color }} />{seriesLabel}</span>
           <span className="row" style={{ gap: 6 }}><span className="legend-swatch hatch" />{bandLabel}</span>
         </div>

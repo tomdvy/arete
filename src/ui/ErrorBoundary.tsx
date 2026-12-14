@@ -5,8 +5,6 @@
  *   affiche un écran sobre qui rassure (les données sont intactes, elles sont
  *   dans IndexedDB), propose de réessayer, de recharger ou d'exporter une
  *   sauvegarde avant toute autre manipulation.
- * - `SilentBoundary` entoure les décors (scène 3D) : s'ils plantent (WebGL
- *   indisponible, pilote capricieux), on les retire sans gêner l'interface.
  */
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { backupFileName, exportBackup } from '../core/backup'
@@ -27,11 +25,9 @@ export class AppErrorBoundary extends Component<{ children: ReactNode }, State> 
     console.error('Arétè — erreur d’affichage', error, info.componentStack)
   }
 
-  /** Ferme tout ce qui est ouvert (feuille, célébration) puis réaffiche. */
+  /** Ferme tout ce qui est ouvert (fenêtre, animations, match) puis réaffiche. */
   retry = () => {
-    const ui = useUI.getState()
-    ui.closeSheet()
-    ui.endCelebration()
+    useUI.setState({ modal: null, fx: [], workoutOpen: false })
     this.setState({ error: null })
   }
 
@@ -45,10 +41,10 @@ export class AppErrorBoundary extends Component<{ children: ReactNode }, State> 
     return (
       <div className="crash" role="alert">
         <div className="crash-inner">
-          <div className="eyebrow">Une colonne a vacillé</div>
-          <h1 className="screen-title" style={{ marginTop: 8 }}>Le temple tient</h1>
-          <p className="screen-sub" style={{ marginTop: 12 }}>
-            Un écran n’a pas pu s’afficher. Tes séances, pesées et records sont enregistrés sur ton téléphone : rien n’est perdu.
+          <div className="eyebrow">Erreur d’affichage</div>
+          <h1 className="crash-title">Pause technique</h1>
+          <p className="muted" style={{ marginTop: 12 }}>
+            Un écran n’a pas pu s’afficher. Tes matchs, pesées et records sont enregistrés sur ce Mac : rien n’est perdu.
           </p>
           <div className="col" style={{ gap: 10, marginTop: 24 }}>
             <button className="btn primary block" onClick={this.retry}>Réessayer</button>
@@ -62,22 +58,5 @@ export class AppErrorBoundary extends Component<{ children: ReactNode }, State> 
         </div>
       </div>
     )
-  }
-}
-
-export class SilentBoundary extends Component<{ children: ReactNode; onError?: (e: Error) => void }, State> {
-  state: State = { error: null }
-
-  static getDerivedStateFromError(error: Error): State {
-    return { error }
-  }
-
-  componentDidCatch(error: Error) {
-    console.warn('Arétè — décor désactivé après une erreur', error)
-    this.props.onError?.(error)
-  }
-
-  render() {
-    return this.state.error ? null : this.props.children
   }
 }

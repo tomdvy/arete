@@ -68,7 +68,7 @@ export function migrate(input: Record<string, unknown>, keepActive = false): App
   const data: AppData = {
     ...base,
     profile: { ...base.profile, ...rec(input.profile) },
-    settings: { ...base.settings, ...rec(input.settings) },
+    settings: cleanSettings({ ...base.settings, ...rec(input.settings) }),
     workouts: arr(input.workouts, (w) => isObj(w) && isDate(w.date) && (w.type === 'A' || w.type === 'B') && Array.isArray(w.exercises)),
     weights: arr(input.weights, (w) => isObj(w) && isDate(w.date) && isNum(w.kg) && (w.kg as number) > 20 && (w.kg as number) < 250),
     handstand: arr(input.handstand, (h) => isObj(h) && isDate(h.date) && isNum(h.stage) && Array.isArray(h.holds)),
@@ -90,4 +90,13 @@ export function migrate(input: Record<string, unknown>, keepActive = false): App
   data.weights = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date))
   data.workouts.sort((a, b) => a.finishedAt - b.finishedAt)
   return data
+}
+
+/** Réglages : on retire les anciens champs (qualité 3D, visite) et on valide le mode d'animation. */
+function cleanSettings(s: Record<string, unknown>): AppData['settings'] {
+  const { quality: _q, introSeen: _i, ...rest } = s
+  void _q
+  void _i
+  const motion = rest.motion === 'full' || rest.motion === 'reduced' ? rest.motion : 'auto'
+  return { ...(rest as unknown as AppData['settings']), motion }
 }

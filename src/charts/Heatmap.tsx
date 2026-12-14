@@ -1,6 +1,6 @@
 /**
  * Calendrier de l'année façon heatmap (colonnes = semaines, lignes = jours).
- * Échelle séquentielle à une seule teinte (or) : rien → action → handstand →
+ * Échelle séquentielle à une seule teinte (cyan) : rien → action → handstand →
  * séance → séance avec record. Le jour courant est entouré.
  */
 import { useEffect, useMemo, useRef } from 'react'
@@ -35,7 +35,7 @@ export function Heatmap({ data, today }: { data: AppData; today: ISODate }) {
         <div className="heat-months" style={{ gridTemplateColumns: 'repeat(53, 12px)' }}>
           {months.map((m, i) => <span key={i}>{m}</span>)}
         </div>
-        <div className="heatmap" role="grid" aria-label="Activité de l’année">
+        <div className="heatmap" role="grid" aria-label="Calendrier de la saison">
           {days.map((d) => (
             <div
               key={d.date}
@@ -47,7 +47,7 @@ export function Heatmap({ data, today }: { data: AppData; today: ISODate }) {
           ))}
         </div>
       </div>
-      <div className="row tiny muted" style={{ marginTop: 10, gap: 6, justifyContent: 'flex-end' }}>
+      <div className="row tiny faint" style={{ marginTop: 10, gap: 6, justifyContent: 'flex-end' }}>
         Moins
         {[0, 1, 2, 3, 4].map((l) => <span key={l} className={`heat ${l ? `l${l}` : ''}`} style={{ display: 'inline-block' }} />)}
         Plus

@@ -1,30 +1,34 @@
 /**
- * Kit d'interface : petits composants réutilisés dans tous les écrans.
+ * Kit d'interface HUD : boutons, cartes, barres, champs, fenêtres modales.
+ * Tous les écrans sont construits avec ces briques.
  */
-import { animate, AnimatePresence, motion, useDragControls, useMotionValue, useTransform, type HTMLMotionProps } from 'motion/react'
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { animate, AnimatePresence, motion, useMotionValue, useTransform, type HTMLMotionProps } from 'motion/react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { haptic, sound } from '../lib/feedback'
 import type { Quote } from '../data/quotes'
 import { Icon, type IconName } from './Icon'
 
 // ---------------------------------------------------------------------------
-// Bouton avec micro-interaction (enfoncement + son + vibration)
+// Boutons
 // ---------------------------------------------------------------------------
 
-type BtnVariant = 'primary' | 'ghost' | 'outline' | 'quiet' | 'danger'
+type BtnVariant = 'primary' | 'ghost' | 'outline' | 'quiet' | 'danger' | 'gold'
 
+/** Bouton : clic sonore discret, raccourci clavier affiché à droite (`kbd`). */
 export function Button({
-  variant = 'ghost', size, block, icon, children, onClick, className = '', ...rest
+  variant = 'ghost', size, block, icon, kbd, children, onClick, className = '', ...rest
 }: {
   variant?: BtnVariant
-  size?: 'lg'
+  size?: 'sm' | 'lg' | 'xl'
   block?: boolean
   icon?: IconName
-} & HTMLMotionProps<'button'>) {
+  kbd?: string
+  children?: ReactNode
+} & Omit<HTMLMotionProps<'button'>, 'children'>) {
   return (
     <motion.button
-      whileTap={{ scale: 0.965 }}
-      transition={{ type: 'spring', stiffness: 600, damping: 30 }}
+      whileTap={{ scale: 0.97 }}
+      transition={{ type: 'spring', stiffness: 700, damping: 32 }}
       className={`btn ${variant} ${size ?? ''} ${block ? 'block' : ''} ${className}`}
       onClick={(e) => {
         sound.tick()
@@ -33,58 +37,71 @@ export function Button({
       }}
       {...rest}
     >
-      {icon && <Icon name={icon} size={20} />}
-      {children as ReactNode}
+      {icon && <Icon name={icon} size={size === 'sm' ? 15 : size === 'xl' ? 22 : 18} weight={1.9} />}
+      <span className="btn-label">{children}</span>
+      {kbd && <Kbd>{kbd}</Kbd>}
     </motion.button>
   )
 }
 
-export function IconButton({ icon, label, size, onClick, ...rest }: { icon: IconName; label: string; size?: 'sm' } & HTMLMotionProps<'button'>) {
+export function IconButton({ icon, label, size, active, onClick, className = '', ...rest }: { icon: IconName; label: string; size?: 'sm'; active?: boolean } & HTMLMotionProps<'button'>) {
   return (
     <motion.button
-      whileTap={{ scale: 0.9 }}
-      className={`icon-btn ${size ?? ''}`}
+      whileTap={{ scale: 0.92 }}
+      className={`icon-btn ${size ?? ''} ${active ? 'on' : ''} ${className}`}
       aria-label={label}
       title={label}
       onClick={(e) => {
         sound.tick()
-        haptic.tap()
         onClick?.(e)
       }}
       {...rest}
     >
-      <Icon name={icon} size={size === 'sm' ? 18 : 21} />
+      <Icon name={icon} size={size === 'sm' ? 16 : 19} />
     </motion.button>
   )
 }
 
+/** Touche de clavier (⌘, K, Espace…). */
+export function Kbd({ children }: { children: ReactNode }) {
+  return <kbd className="kbd">{children}</kbd>
+}
+
 // ---------------------------------------------------------------------------
-// Panneau qui apparaît en glissant (entrée échelonnée)
+// Cartes HUD (angles coupés, entrée échelonnée)
 // ---------------------------------------------------------------------------
 
-export function Panel({ children, className = '', delay = 0, ...rest }: { delay?: number } & HTMLMotionProps<'section'>) {
+type CardTone = 'default' | 'raised' | 'accent' | 'gold' | 'loss' | 'win'
+
+export function Card({
+  children, className = '', tone = 'default', delay = 0, hud, ...rest
+}: { tone?: CardTone; delay?: number; hud?: boolean; children?: ReactNode } & Omit<HTMLMotionProps<'section'>, 'children'>) {
   return (
     <motion.section
-      className={`panel ${className}`}
-      initial={{ opacity: 0, y: 24, filter: 'blur(6px)' }}
-      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
+      className={`card tone-${tone} ${hud ? 'hud' : ''} ${className}`}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, delay, ease: [0.2, 0.8, 0.2, 1] }}
       {...rest}
     >
+      {hud && <span className="hud-corners" aria-hidden="true" />}
       {children}
     </motion.section>
   )
 }
 
-export function PanelTitle({ eyebrow, title, action }: { eyebrow?: string; title?: ReactNode; action?: ReactNode }) {
+export function CardHead({ eyebrow, title, action, icon }: { eyebrow?: ReactNode; title?: ReactNode; action?: ReactNode; icon?: IconName }) {
   return (
-    <div className="panel-title">
-      <div>
-        {eyebrow && <div className="eyebrow">{eyebrow}</div>}
-        {title && <h3 style={{ fontSize: 17, marginTop: eyebrow ? 4 : 0 }}>{title}</h3>}
+    <header className="card-head">
+      <div className="row grow" style={{ gap: 10 }}>
+        {icon && <span className="card-icon"><Icon name={icon} size={17} /></span>}
+        <div className="grow">
+          {eyebrow && <div className="eyebrow">{eyebrow}</div>}
+          {title && <h3 className="card-title">{title}</h3>}
+        </div>
       </div>
       {action}
-    </div>
+    </header>
   )
 }
 
@@ -92,37 +109,60 @@ export function PanelTitle({ eyebrow, title, action }: { eyebrow?: string; title
 // Compteur animé (les chiffres défilent quand ils changent)
 // ---------------------------------------------------------------------------
 
-export function Counter({ value, decimals = 0, duration = 0.9, suffix = '' }: { value: number; decimals?: number; duration?: number; suffix?: string }) {
-  const mv = useMotionValue(value)
-  const text = useTransform(mv, (v) => v.toLocaleString('fr-FR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix)
-  const first = useRef(true)
+export function Counter({ value, decimals = 0, duration = 0.8, prefix = '', suffix = '', from }: { value: number; decimals?: number; duration?: number; prefix?: string; suffix?: string; from?: number }) {
+  const mv = useMotionValue(from ?? value)
+  const text = useTransform(mv, (v) => prefix + v.toLocaleString('fr-FR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix)
   useEffect(() => {
-    if (first.current) {
-      first.current = false
-      mv.set(0)
-    }
-    const c = animate(mv, value, { duration, ease: [0.22, 1, 0.36, 1] })
+    const c = animate(mv, value, { duration, ease: [0.2, 0.8, 0.2, 1] })
     return () => c.stop()
   }, [value, duration, mv])
   return <motion.span className="num">{text}</motion.span>
 }
 
 // ---------------------------------------------------------------------------
-// Barre de progression en méandre
+// Barre de progression segmentée
 // ---------------------------------------------------------------------------
 
-export function Meander({ value, thin, label }: { value: number; thin?: boolean; label?: string }) {
+type BarTone = 'accent' | 'gold' | 'win' | 'loss' | 'rank'
+
+/**
+ * Barre HUD : remplissage animé, graduations (`ticks`, de 0 à 1),
+ * jalons nommés (`marks`) et couleur de rang possible (`color`).
+ */
+export function Bar({
+  value, tone = 'accent', label, ticks = 10, color, marks, thin, glow,
+}: {
+  value: number
+  tone?: BarTone
+  label: string
+  ticks?: number
+  color?: string
+  marks?: { at: number; label: string; on?: boolean }[]
+  thin?: boolean
+  glow?: boolean
+}) {
   const pct = Math.max(0, Math.min(1, value)) * 100
   return (
-    <div className={`meander ${thin ? 'thin' : ''}`} role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
-      <motion.div className="fill" initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }} />
-      <div className="pattern" />
+    <div className={`bar ${thin ? 'thin' : ''} tone-${tone} ${glow ? 'glow' : ''}`} style={color ? ({ '--bar': color } as React.CSSProperties) : undefined}>
+      <div className="bar-track" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
+        <motion.div className="bar-fill" initial={false} animate={{ width: `${pct}%` }} transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }} />
+        {ticks > 1 && <div className="bar-ticks" style={{ backgroundSize: `${100 / ticks}% 100%` }} />}
+      </div>
+      {marks && (
+        <div className="bar-marks">
+          {marks.map((m) => (
+            <span key={m.label} className={`bar-mark ${m.on ? 'on' : ''}`} style={{ left: `${m.at * 100}%` }}>
+              <i />{m.label}
+            </span>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
 
 // ---------------------------------------------------------------------------
-// Stepper : gros boutons − / + et saisie directe au clavier numérique
+// Stepper : − / + (appui long qui accélère), saisie directe, flèches du clavier
 // ---------------------------------------------------------------------------
 
 export function Stepper({
@@ -151,7 +191,6 @@ export function Stepper({
     onChange(next)
     haptic.tap()
   }
-  // Appui long : répétition qui accélère.
   const startRepeat = (dir: 1 | -1) => {
     bump(dir)
     let delay = 380
@@ -169,20 +208,24 @@ export function Stepper({
   useEffect(() => stopRepeat, [])
 
   const shown = draft ?? value.toLocaleString('fr-FR', { maximumFractionDigits: decimals })
+  const stepBtn = (dir: 1 | -1) => (
+    <button
+      type="button"
+      className="step"
+      tabIndex={-1}
+      aria-label={`${dir > 0 ? 'Plus' : 'Moins'} (${label})`}
+      onPointerDown={(e) => { e.preventDefault(); startRepeat(dir) }}
+      onPointerUp={stopRepeat}
+      onPointerLeave={stopRepeat}
+      onPointerCancel={stopRepeat}
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      <Icon name={dir > 0 ? 'plus' : 'minus'} size={compact ? 15 : 18} weight={2.2} />
+    </button>
+  )
   return (
     <div className={`stepper ${compact ? 'compact' : ''}`}>
-      <button
-        type="button"
-        className="step"
-        aria-label={`Moins (${label})`}
-        onPointerDown={(e) => { e.preventDefault(); startRepeat(-1) }}
-        onPointerUp={stopRepeat}
-        onPointerLeave={stopRepeat}
-        onPointerCancel={stopRepeat}
-        onContextMenu={(e) => e.preventDefault()}
-      >
-        −
-      </button>
+      {stepBtn(-1)}
       <label className="value">
         <span className="visually-hidden">{label}</span>
         <input
@@ -196,33 +239,30 @@ export function Stepper({
             if (draft !== null && Number.isFinite(n)) onChange(Math.min(max, Math.max(min, n)))
             setDraft(null)
           }}
-          onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === 'Escape') { e.stopPropagation(); (e.target as HTMLInputElement).blur() }
+            if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+              e.preventDefault()
+              setDraft(null)
+              bump(e.key === 'ArrowUp' ? 1 : -1)
+            }
+          }}
         />
         {unit && <span className="unit">{unit}</span>}
       </label>
-      <button
-        type="button"
-        className="step"
-        aria-label={`Plus (${label})`}
-        onPointerDown={(e) => { e.preventDefault(); startRepeat(1) }}
-        onPointerUp={stopRepeat}
-        onPointerLeave={stopRepeat}
-        onPointerCancel={stopRepeat}
-        onContextMenu={(e) => e.preventDefault()}
-      >
-        +
-      </button>
+      {stepBtn(1)}
     </div>
   )
 }
 
 // ---------------------------------------------------------------------------
-// Contrôle segmenté, interrupteur, case ronde
+// Contrôle segmenté, interrupteur, case à cocher
 // ---------------------------------------------------------------------------
 
-export function Segmented<T extends string>({ options, value, onChange, id }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; id: string }) {
+export function Segmented<T extends string>({ options, value, onChange, label }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; label: string }) {
+  const id = useId()
   return (
-    <div className="segmented" role="radiogroup">
+    <div className="segmented" role="radiogroup" aria-label={label}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -230,9 +270,9 @@ export function Segmented<T extends string>({ options, value, onChange, id }: { 
           role="radio"
           aria-checked={o.value === value}
           className={o.value === value ? 'on' : ''}
-          onClick={() => { sound.tick(); haptic.tap(); onChange(o.value) }}
+          onClick={() => { sound.tick(); onChange(o.value) }}
         >
-          {o.value === value && <motion.div layoutId={`seg-${id}`} className="seg-pill" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
+          {o.value === value && <motion.span layoutId={`seg-${id}`} className="seg-pill" transition={{ type: 'spring', stiffness: 520, damping: 40 }} />}
           <span>{o.label}</span>
         </button>
       ))}
@@ -248,29 +288,70 @@ export function Switch({ on, onChange, label }: { on: boolean; onChange: (v: boo
       aria-checked={on}
       aria-label={label}
       className={`switch ${on ? 'on' : ''}`}
-      onClick={() => { sound.tick(); haptic.tap(); onChange(!on) }}
+      onClick={() => { sound.tick(); onChange(!on) }}
     />
   )
 }
 
-export function Check({ on, onClick, label }: { on: boolean; onClick: () => void; label: string }) {
+export function Check({ on, onClick, label, size }: { on: boolean; onClick: () => void; label: string; size?: 'lg' }) {
   return (
     <motion.button
       type="button"
       role="checkbox"
       aria-checked={on}
       aria-label={label}
-      className={`check ${on ? 'on' : ''}`}
+      className={`check ${on ? 'on' : ''} ${size ?? ''}`}
       whileTap={{ scale: 0.85 }}
-      animate={on ? { scale: [1, 1.18, 1] } : { scale: 1 }}
-      transition={{ duration: 0.35 }}
+      animate={on ? { scale: [1, 1.2, 1] } : { scale: 1 }}
+      transition={{ duration: 0.3 }}
       onClick={() => {
         if (!on) { sound.done(); haptic.done() } else { sound.tick() }
         onClick()
       }}
     >
-      <Icon name="check" size={17} weight={2.4} />
+      <Icon name="check" size={size === 'lg' ? 18 : 14} weight={2.8} />
     </motion.button>
+  )
+}
+
+/** Pastilles (séances de la semaine, tenues…). */
+export function Pips({ value, total, tone = 'accent' }: { value: number; total: number; tone?: 'accent' | 'gold' | 'win' }) {
+  return (
+    <div className={`pips tone-${tone}`} aria-label={`${value} sur ${total}`}>
+      {Array.from({ length: total }, (_, i) => (
+        <motion.span key={i} className={`pip ${i < value ? 'on' : ''}`} initial={false} animate={i < value ? { scale: [1, 1.35, 1] } : { scale: 1 }} transition={{ delay: i * 0.06 }} />
+      ))}
+    </div>
+  )
+}
+
+export function Tag({ children, tone, icon }: { children: ReactNode; tone?: 'accent' | 'gold' | 'win' | 'loss' | 'warn'; icon?: IconName }) {
+  return (
+    <span className={`tag ${tone ?? ''}`}>
+      {icon && <Icon name={icon} size={12} weight={2} />}
+      {children}
+    </span>
+  )
+}
+
+/** Statistique : libellé, grande valeur en chiffres tabulaires, pied facultatif. */
+export function Stat({ label, children, foot, tone }: { label: string; children: ReactNode; foot?: ReactNode; tone?: 'win' | 'loss' | 'gold' | 'accent' }) {
+  return (
+    <div className="stat">
+      <div className="eyebrow">{label}</div>
+      <div className={`stat-value num ${tone ?? ''}`}>{children}</div>
+      {foot && <div className="stat-foot">{foot}</div>}
+    </div>
+  )
+}
+
+/** Variation de PR signée, toujours avec signe et libellé (jamais la couleur seule). */
+export function Delta({ value, unit = 'PR', size }: { value: number; unit?: string; size?: 'lg' }) {
+  const tone = value > 0 ? 'win' : value < 0 ? 'loss' : 'faint'
+  return (
+    <span className={`delta num ${tone} ${size ?? ''}`}>
+      {value > 0 ? '+' : value < 0 ? '−' : '±'}{Math.abs(value)} {unit}
+    </span>
   )
 }
 
@@ -280,89 +361,94 @@ export function Check({ on, onClick, label }: { on: boolean; onClick: () => void
 
 export function QuoteBlock({ quote, size }: { quote: Quote; size?: 'sm' | 'lg' }) {
   return (
-    <figure style={{ margin: 0 }}>
-      <blockquote className={`quote ${size ?? ''}`} style={{ margin: 0 }}>
-        « {quote.text} »
-      </blockquote>
-      <figcaption className="quote-author">
-        {quote.author ?? 'Arétè'}
-        {quote.source && <span className="quote-source"> · {quote.source}</span>}
+    <figure className={`quote ${size ?? ''}`}>
+      <blockquote>« {quote.text} »</blockquote>
+      <figcaption>
+        {quote.author ? (
+          <>
+            <span className="quote-author">{quote.author}</span>
+            {quote.source && <span className="quote-source"> · {quote.source}</span>}
+          </>
+        ) : (
+          <span className="quote-author faint">Arétè</span>
+        )}
       </figcaption>
     </figure>
   )
 }
 
 // ---------------------------------------------------------------------------
-// Feuille modale (bottom sheet) : glisser vers le bas pour fermer
+// Fenêtre modale centrée (Échap ou clic à côté pour fermer)
 // ---------------------------------------------------------------------------
 
-export function Sheet({ open, onClose, title, children, actions }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; actions?: ReactNode }) {
-  const controls = useDragControls()
+export function Modal({
+  open, onClose, title, eyebrow, children, actions, size = 'md',
+}: {
+  open: boolean
+  onClose: () => void
+  title: ReactNode
+  eyebrow?: ReactNode
+  children: ReactNode
+  actions?: ReactNode
+  size?: 'sm' | 'md' | 'lg' | 'xl'
+}) {
+  const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    const previous = document.activeElement as HTMLElement | null
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation()
+        onClose()
+      }
+    }
+    window.addEventListener('keydown', onKey, true)
+    // Focus dans la fenêtre (accessibilité clavier), rendu à la fermeture.
+    requestAnimationFrame(() => box.current?.focus())
+    return () => {
+      window.removeEventListener('keydown', onKey, true)
+      previous?.focus?.()
+    }
   }, [open, onClose])
 
   return (
     <AnimatePresence>
       {open && (
-        <>
-          <motion.div className="sheet-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+        <motion.div className="modal-layer" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+          <div className="modal-backdrop" onClick={onClose} />
           <motion.div
-            className="sheet"
+            ref={box}
+            className={`modal ${size}`}
             role="dialog"
             aria-modal="true"
-            initial={{ y: '100%' }}
-            animate={{ y: 0 }}
-            exit={{ y: '100%' }}
-            transition={{ type: 'spring', stiffness: 380, damping: 40 }}
-            drag="y"
-            dragConstraints={{ top: 0, bottom: 0 }}
-            dragElastic={{ top: 0, bottom: 0.6 }}
-            dragListener={false}
-            dragControls={controls}
-            onDragEnd={(_, info) => { if (info.offset.y > 120 || info.velocity.y > 600) onClose() }}
+            tabIndex={-1}
+            initial={{ opacity: 0, y: 14, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.98 }}
+            transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
           >
-            <div onPointerDown={(e) => controls.start(e)} style={{ touchAction: 'none' }}>
-              <div className="sheet-handle" aria-hidden="true" />
-            </div>
-            <div className="sheet-head" onPointerDown={(e) => { if (!(e.target as HTMLElement).closest('button')) controls.start(e) }}>
-              <div className="sheet-title">{title}</div>
-              <div className="row">
-                {actions}
-                <IconButton icon="close" label="Fermer" size="sm" onClick={onClose} />
+            <header className="modal-head">
+              <div className="grow">
+                {eyebrow && <div className="eyebrow">{eyebrow}</div>}
+                <h2 className="modal-title">{title}</h2>
               </div>
-            </div>
-            <div className="sheet-body">{children}</div>
+              {actions}
+              <IconButton icon="close" label="Fermer (Échap)" size="sm" onClick={onClose} />
+            </header>
+            <div className="modal-body">{children}</div>
           </motion.div>
-        </>
+        </motion.div>
       )}
     </AnimatePresence>
   )
 }
 
-// ---------------------------------------------------------------------------
-// Statistique
-// ---------------------------------------------------------------------------
-
-export function Stat({ label, children, foot }: { label: string; children: ReactNode; foot?: ReactNode }) {
+/** Message vide : jamais une simple absence, toujours une piste. */
+export function Empty({ icon = 'info', children }: { icon?: IconName; children: ReactNode }) {
   return (
-    <div className="stat">
-      <div className="stat-label">{label}</div>
-      <div className="stat-value num">{children}</div>
-      {foot && <div className="stat-foot">{foot}</div>}
-    </div>
-  )
-}
-
-export function Dots({ value, total }: { value: number; total: number }) {
-  return (
-    <div className="dots" aria-label={`${value} sur ${total}`}>
-      {Array.from({ length: total }, (_, i) => (
-        <motion.span key={i} className={`dot ${i < value ? 'on' : ''}`} initial={false} animate={i < value ? { scale: [1, 1.5, 1] } : {}} transition={{ delay: i * 0.08 }} />
-      ))}
+    <div className="empty">
+      <Icon name={icon} size={20} />
+      <p>{children}</p>
     </div>
   )
 }

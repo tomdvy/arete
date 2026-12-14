@@ -13,6 +13,7 @@ import { useUI, type Fx } from '../store/ui'
 import { BadgesFx, DemotionFx, EloFx, MatchEndFx, PromotionFx, QuestsFx, StageFx, StreakLostFx, WeightFx } from './FxScreens'
 import type { FxProps } from './timing'
 import { ChestFx } from '../game/ChestFx'
+import { BossFx } from '../game/BossFx'
 
 /** Identifiant stable par animation (pour les transitions d'entrée / sortie). */
 const ids = new WeakMap<Fx, number>()
@@ -32,6 +33,7 @@ function Screen({ fx, ...p }: FxProps & { fx: Fx }) {
     case 'streakLost': return <StreakLostFx {...p} best={fx.best} lost={fx.lost} />
     case 'weight': return <WeightFx {...p} milestone={fx.milestone} />
     case 'quests': return <QuestsFx {...p} />
+    case 'boss': return <BossFx {...p} boss={fx.boss} from={fx.from} hits={fx.hits} />
     case 'chest': return <ChestFx {...p} roll={fx.roll} />
     case 'stage': return <StageFx {...p} stage={fx.stage} />
   }

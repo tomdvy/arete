@@ -23,6 +23,7 @@ import { kg, signed } from '../ui/format'
 import { useReplan } from '../hooks/useReplan'
 import { EloSpark, Flame, RankCard } from './shared'
 import { HomeHero } from '../game/HomeHero'
+import { BossCard } from '../game/BossCard'
 
 export function Home() {
   return (
@@ -30,6 +31,7 @@ export function Home() {
       <div className="span-12"><HomeHero /></div>
       <div className="span-8 col-stack">
         <NextMatch />
+        <BossCard delay={0.04} />
         <MissedMatch />
         <Quests />
         <Alerts />

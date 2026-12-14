@@ -72,6 +72,18 @@ export const ITEMS: Item[] = [
   t('coeur-encre', 'epique', 'Cœur d’encre', 'Le sang est noir, la volonté est rouge.'),
   t('toujours', 'legendaire', 'Celui qui revient toujours', 'Tomber, revenir. Tomber, revenir.'),
   t('indomptable', 'legendaire', 'L’Indomptable', 'Aucune tour ne l’a gardé enfermé.'),
+  // Titres de boss (gagnés en les battant, jamais dans un coffre)
+  t('titre-balance', 'rare', 'Celui qui se pèse', 'L’Ombre de la balance n’a plus rien à cacher.', 'boss'),
+  t('titre-banc', 'rare', 'Briseur de garde', 'Le Gardien du banc a laissé passer.', 'boss'),
+  t('titre-cuisses', 'rare', 'Jambes de fonte', 'La Bête aux cuisses de fer a plié la première.', 'boss'),
+  t('titre-dos', 'rare', 'Dos de muraille', 'Le Spectre du dos ne se tient plus derrière toi.', 'boss'),
+  t('titre-cou', 'rare', 'Nuque de pierre', 'Le Colosse a baissé la tête.', 'boss'),
+  t('titre-sentinelle', 'rare', 'Le Renversé', 'Tu as vu le monde à l’envers, et tu as tenu.', 'boss'),
+  t('titre-bras', 'rare', 'Bras de chaîne', 'Le Bourreau a rangé ses chaînes.', 'boss'),
+  t('titre-faim', 'epique', 'Celui qui a faim', 'La Faim noire est rassasiée.', 'boss'),
+  t('titre-veilleur', 'epique', 'Gardien du sommeil', 'Le Veilleur s’est endormi.', 'boss'),
+  t('titre-juge', 'epique', 'Maître du rythme', 'Le Juge a perdu la mesure.', 'boss'),
+  t('titre-seigneur', 'legendaire', 'Seigneur de la Tour', 'Douze étages, un trône. Le tien.', 'boss'),
 
   // Fonds de l'accueil
   { id: 'nuit', kind: 'background', rarity: 'commun', name: 'Nuit d’encre', text: 'Le noir de départ.', source: 'start' },

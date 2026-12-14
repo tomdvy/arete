@@ -16,7 +16,7 @@ import type { Derived } from '../hooks/useDerived'
 import { useStore } from '../store/useStore'
 import { useUI, type Fx } from '../store/ui'
 import { milestones } from '../ui/game'
-import { takeNewChests } from '../game/seen'
+import { takeGameFx } from '../game/seen'
 import { comebackHint, eloFx, isMinor, netDelta, takeEloFrames } from './sequence'
 
 interface Memory {
@@ -102,8 +102,9 @@ export function useFxWatcher(d: Derived) {
       queue.push({ kind: 'badges', ids })
     }
 
-    // 3 bis. Coffres pas encore ouverts (import, match terminé ailleurs…).
-    queue.push(...takeNewChests(d.date).map((roll): Fx => ({ kind: 'chest', roll })))
+    // 3 bis. Boss et coffres pas encore montrés (bonne journée cochée, pesée,
+    // import…). Jamais rejoués : la mémoire est dans les données.
+    queue.push(...takeGameFx(d.date))
 
     // 4. Quêtes du jour bouclées : une fois par jour.
     let questsDay = mem?.quests ?? ''

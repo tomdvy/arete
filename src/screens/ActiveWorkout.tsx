@@ -21,12 +21,12 @@ import type { ActiveSet, ActiveWorkout as ActiveWorkoutT } from '../core/types'
 import { isTyping } from '../hooks/useShortcuts'
 import { haptic, sound } from '../lib/feedback'
 import { matchEndFx, takeEloFrames } from '../fx/sequence'
-import { takeNewChests } from '../game/seen'
+import { takeGameFx } from '../game/seen'
 import { LiveGoals } from '../game/MatchGoals'
 import { regularity } from '../core/streak'
 import { notifyNow } from '../lib/notifications'
 import { useStore } from '../store/useStore'
-import { useUI, type Fx } from '../store/ui'
+import { useUI } from '../store/ui'
 import { MOD } from '../ui/nav'
 import { MODE } from '../ui/game'
 import { Icon } from '../ui/Icon'
@@ -127,10 +127,10 @@ function MatchBody({ a }: { a: ActiveWorkoutT }) {
     // Ce que la victoire a changé au classement (et peut-être une promotion).
     const frames = takeEloFrames(date)
     const seq = matchEndFx(result, frames, regularity(useStore.getState().data, date).current)
-    // Coffres gagnés par ce match : après le classement, avant les trophées.
-    const chests = takeNewChests(date).map((roll): Fx => ({ kind: 'chest', roll }))
+    // Coups au boss puis coffres : après le classement, avant les trophées.
+    const game = takeGameFx(date)
     const at = seq.findIndex((f) => f.kind === 'badges')
-    seq.splice(at === -1 ? seq.length : at, 0, ...chests)
+    seq.splice(at === -1 ? seq.length : at, 0, ...game)
     pushFx(...seq)
   }
 

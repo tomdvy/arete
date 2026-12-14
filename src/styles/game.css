@@ -296,3 +296,89 @@
   mix-blend-mode: screen;
 }
 @media (max-width: 1100px) { .hero-today { position: static; width: auto; margin-top: 14px; } }
+
+/* ===========================================================================
+   Boss
+   =========================================================================== */
+.fx-boss { background: radial-gradient(ellipse at 70% 50%, rgba(120, 0, 20, 0.45), rgba(5, 5, 5, 0.95) 65%); }
+.boss-fx {
+  position: relative;
+  width: min(1180px, 94vw);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 470px;
+  grid-template-rows: 1fr auto;
+  gap: 8px 48px;
+  align-items: center;
+}
+.boss-fx > .fx-actions { grid-column: 1 / -1; justify-self: start; }
+.boss-info { display: grid; gap: 14px; align-content: center; }
+.boss-name { font-size: clamp(48px, 6vw, 80px); line-height: 0.95; margin: 0; color: var(--text); text-shadow: 4px 3px 0 var(--accent-2); }
+.boss-taunt { margin: 0; font-style: italic; color: var(--text-2); font-size: 16px; }
+.boss-hp { display: grid; gap: 8px; max-width: 520px; margin-top: 10px; }
+.boss-hp-n { font-size: 26px; color: var(--text); }
+.boss-hp-n small { font-size: 14px; color: var(--text-3); }
+.boss-hp-track { position: relative; height: 16px; background: rgba(240, 232, 222, 0.07); border: 1px solid var(--line-2); clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+.boss-hp-track > span { position: absolute; inset: 0 auto 0 0; display: block; }
+.boss-hp-ghost { background: rgba(255, 255, 255, 0.28); }
+.boss-hp-fill { background: linear-gradient(90deg, var(--accent-2), var(--accent-hi)); box-shadow: 0 0 16px var(--accent-glow); }
+.boss-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-width: 520px; }
+.boss-log li { display: flex; justify-content: space-between; padding: 7px 12px; background: rgba(0, 0, 0, 0.45); border-left: 2px solid var(--accent); font-size: 13.5px; }
+.boss-log li.k-weak { border-left-color: var(--gold); }
+.boss-log li.k-season { border-left-color: var(--rank-diamant); }
+.boss-log li b { color: var(--accent-hi); }
+.boss-log li.k-weak b { color: var(--gold); }
+.boss-left { margin: 0; }
+.boss-stage { position: relative; height: 560px; display: grid; place-items: center; }
+.boss-body { position: relative; width: 440px; height: 550px; }
+.boss-body > .avatar, .boss-half .avatar { width: 100%; height: 100%; }
+.boss-half { position: absolute; inset: 0; }
+.boss-half.top { clip-path: polygon(0 0, 100% 0, 100% 34%, 0 62%); }
+.boss-half.bottom { clip-path: polygon(0 62%, 100% 34%, 100% 100%, 0 100%); }
+.boss-slashes { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.boss-sfx {
+  position: absolute;
+  top: 16%;
+  right: -4%;
+  font: 400 86px/0.9 var(--font-goth);
+  color: var(--text);
+  -webkit-text-stroke: 2px #070707;
+  text-shadow: 6px 5px 0 var(--accent), 0 0 30px rgba(224, 35, 63, 0.6);
+  display: grid;
+  justify-items: end;
+}
+.boss-sfx small { font: 700 30px var(--font-mono); color: var(--accent-hi); -webkit-text-stroke: 0; text-shadow: 0 0 12px var(--accent-glow); }
+.boss-sfx.k-weak { color: #fff3d6; text-shadow: 6px 5px 0 var(--gold-2), 0 0 30px rgba(230, 180, 90, 0.6); }
+.boss-sfx.k-weak small { color: var(--gold); }
+.boss-stamp {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  translate: -50% -50%;
+  padding: 6px 28px 10px;
+  font: 400 110px/1 var(--font-goth);
+  color: var(--accent-hi);
+  border: 6px solid var(--accent-hi);
+  box-shadow: inset 0 0 0 3px #070707, 0 0 40px rgba(224, 35, 63, 0.45);
+  background: rgba(7, 7, 7, 0.55);
+  mix-blend-mode: screen;
+}
+
+/* Carte du boss (accueil) */
+.boss-card { display: grid; grid-template-columns: 150px 1fr; gap: 18px; padding: 0 20px 0 0; cursor: pointer; overflow: hidden; }
+.boss-card:hover .boss-card-name { color: var(--accent-hi); }
+.boss-card-art { position: relative; height: 170px; overflow: hidden; background: radial-gradient(circle at 50% 30%, rgba(224, 35, 63, 0.28), transparent 70%); }
+.boss-card-art .avatar { position: absolute; width: 230px; left: -40px; top: -8px; }
+.boss-card-art .sanctuary-art { position: absolute; inset: 14px 20px 0; height: calc(100% - 14px); }
+.st-down .boss-card-art .avatar, .st-asleep .boss-card-art .avatar { filter: grayscale(1) brightness(0.6); }
+.boss-card-stamp { position: absolute; left: 50%; top: 52%; translate: -50% -50%; rotate: -14deg; padding: 2px 10px 4px; font: 400 30px var(--font-goth); color: var(--accent-hi); border: 3px solid var(--accent-hi); background: rgba(7, 7, 7, 0.6); }
+.boss-card-zz { position: absolute; right: 16px; top: 16px; font: 400 26px var(--font-goth); color: var(--text-3); }
+.boss-card-body { display: grid; gap: 8px; align-content: center; padding: 16px 0; min-width: 0; }
+.boss-card-name { margin: 0; font: 400 30px/1 var(--font-goth); transition: color var(--fast); }
+.boss-card-hp { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+.boss-card-hp .num { font-size: 18px; }
+.boss-card-hp small { color: var(--text-3); font-size: 12px; }
+.boss-hp-track.small { height: 10px; }
+.boss-card-weak { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--text-2); }
+.boss-card-weak svg { color: var(--accent-hi); flex: none; }
+.boss-card-weak.done { color: var(--gold); }
+.boss-card-weak.done svg { color: var(--gold); }

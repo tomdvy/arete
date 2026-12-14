@@ -2,6 +2,7 @@
  * État de l'interface (non sauvegardé) : onglet actif, fenêtre ouverte,
  * notifications éphémères, file des animations de récompense.
  */
+import type { BossHit, BossState } from '../game/bosses'
 import type { ChestRoll } from '../game/loot'
 import { create } from 'zustand'
 import type { WorkoutResult } from '../core/actions'
@@ -37,6 +38,7 @@ export type Fx =
   | { kind: 'weight'; milestone: number }
   | { kind: 'quests' }
   | { kind: 'chest'; roll: ChestRoll }
+  | { kind: 'boss'; boss: BossState; from: number; hits: BossHit[] }
 
 /** Petit gain non bloquant (quêtes, pesée, handstand) affiché près du rang. */
 export interface MiniPr {

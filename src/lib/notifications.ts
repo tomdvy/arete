@@ -33,7 +33,7 @@ export async function requestPermission(): Promise<NotificationPermission | 'uns
 /** Affiche une notification tout de suite (via le service worker si possible). */
 export async function notifyNow(title: string, body: string) {
   if (!notificationsSupported() || Notification.permission !== 'granted') return
-  const options: NotificationOptions = { body, icon: '/icons/icon-192.png', badge: '/icons/badge-96.png', tag: title }
+  const options: NotificationOptions = { body, icon: `${import.meta.env.BASE_URL}icons/icon-192.png`, badge: `${import.meta.env.BASE_URL}icons/badge-96.png`, tag: title }
   try {
     const reg = await navigator.serviceWorker?.getRegistration()
     if (reg) return reg.showNotification(title, options)

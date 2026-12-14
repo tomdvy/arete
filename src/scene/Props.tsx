@@ -171,7 +171,7 @@ interface ModelEntry {
 }
 let modelList: Promise<Partial<Record<Pose, ModelEntry | null>>> | null = null
 function declaredModel(pose: Pose): Promise<ModelEntry | null> {
-  modelList ??= fetch('/models/models.json')
+  modelList ??= fetch(`${import.meta.env.BASE_URL}models/models.json`)
     .then((r) => (r.ok ? r.json() : {}))
     .catch(() => ({}))
   return modelList.then((list) => {
@@ -183,8 +183,8 @@ function declaredModel(pose: Pose): Promise<ModelEntry | null> {
 function GlbStatue({ url, height, restyle }: { url: string; height: number; restyle: boolean }) {
   const gl = useThree((s) => s.gl)
   const { mat } = useAssets()
-  const gltf = useGLTF(url, '/draco/', true, (loader) => {
-    const ktx2 = new KTX2Loader().setTranscoderPath('/basis/').detectSupport(gl)
+  const gltf = useGLTF(url, `${import.meta.env.BASE_URL}draco/`, true, (loader) => {
+    const ktx2 = new KTX2Loader().setTranscoderPath(`${import.meta.env.BASE_URL}basis/`).detectSupport(gl)
     loader.setKTX2Loader(ktx2)
   })
   const object = useMemo(() => {
@@ -291,7 +291,7 @@ function Statue({ pose, position, rotation = 0, pedestal, plaque, resolution }: 
       <group position={[0, pedestal, 0]}>
         {glb ? (
           <Suspense fallback={procedural}>
-            <GlbStatue url={`/models/${glb.file}`} height={FIGURE_HEIGHT[pose]} restyle={glb.marbre !== false} />
+            <GlbStatue url={`${import.meta.env.BASE_URL}models/${glb.file}`} height={FIGURE_HEIGHT[pose]} restyle={glb.marbre !== false} />
           </Suspense>
         ) : procedural}
       </group>

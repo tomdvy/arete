@@ -2,8 +2,15 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+/**
+ * Chemin de publication : « / » par défaut (Vercel, Netlify), « /arete/ » sur
+ * GitHub Pages (variable BASE_PATH fixée par .github/workflows/pages.yml).
+ */
+const base = process.env.BASE_PATH ?? '/'
+
 // https://vite.dev/config/
 export default defineConfig({
+  base,
   plugins: [
     react(),
     // Application installable et utilisable hors ligne (service worker Workbox).
@@ -17,21 +24,21 @@ export default defineConfig({
         description: 'Séances, prise de masse, équilibre et régularité, dans un temple grec.',
         lang: 'fr',
         dir: 'ltr',
-        start_url: '/',
-        scope: '/',
+        start_url: './',
+        scope: './',
         display: 'standalone',
         orientation: 'portrait',
         theme_color: '#0b0a09',
         background_color: '#0b0a09',
         categories: ['health', 'fitness', 'lifestyle'],
         icons: [
-          { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-          { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
-          { src: '/icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
         shortcuts: [
-          { name: 'Commencer la séance', short_name: 'Séance', url: '/?action=workout', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
-          { name: 'Noter mon poids', short_name: 'Poids', url: '/?action=weigh', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+          { name: 'Commencer la séance', short_name: 'Séance', url: './?action=workout', icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] },
+          { name: 'Noter mon poids', short_name: 'Poids', url: './?action=weigh', icons: [{ src: 'icons/icon-192.png', sizes: '192x192' }] },
         ],
       },
       workbox: {
@@ -48,19 +55,19 @@ export default defineConfig({
           'icons/icon-512.png', 'icons/icon-maskable-512.png',
         ],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
-        navigateFallback: '/index.html',
+        navigateFallback: `${base}index.html`,
         cleanupOutdatedCaches: true,
         // Gestion du toucher sur une notification (public/sw-extra.js).
-        importScripts: ['/sw-extra.js'],
+        importScripts: ['sw-extra.js'],
         runtimeCaching: [
           {
             // Modèles 3D facultatifs (public/models) : mis en cache au premier chargement.
-            urlPattern: ({ url }) => url.pathname.startsWith('/models/') && url.pathname.endsWith('.glb'),
+            urlPattern: ({ url }) => url.pathname.includes('/models/') && url.pathname.endsWith('.glb'),
             handler: 'CacheFirst',
             options: { cacheName: 'arete-models', expiration: { maxEntries: 12 } },
           },
           {
-            urlPattern: ({ url }) => url.pathname.startsWith('/draco/') || url.pathname.startsWith('/basis/'),
+            urlPattern: ({ url }) => url.pathname.includes('/draco/') || url.pathname.includes('/basis/'),
             handler: 'CacheFirst',
             options: { cacheName: 'arete-decoders', expiration: { maxEntries: 8 } },
           },

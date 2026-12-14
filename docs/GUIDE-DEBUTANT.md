@@ -63,6 +63,13 @@ Le code est déjà sur GitHub (`tomdvy/arete`). Choisis **une** des deux options
 
 Ensuite, **chaque `git push` sur `main` remet automatiquement l'app à jour**.
 
+### Option C — GitHub Pages (déjà configuré, sans autre compte)
+
+1. Sur GitHub, ouvre le dépôt `arete` → **Settings** → **Pages**.
+2. « Source » : choisis **GitHub Actions**.
+3. Onglet **Actions** → « Publier sur GitHub Pages » → **Run workflow** (ou fais un `git push`).
+4. Après 1 à 2 minutes : **https://tomdvy.github.io/arete/**
+
 ### Option B — Netlify
 
 1. <https://app.netlify.com> → connexion avec GitHub.

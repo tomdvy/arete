@@ -110,7 +110,7 @@ série jusqu'à +50 %.
 
 ## 6. Maquettes Mac (1440 × 900)
 
-**A. Accueil / tableau de bord.** Barre latérale 232 px (logo, 7 onglets
+**A. Accueil / tableau de bord.** Barre latérale 232 px (logo, 8 onglets
 numérotés, raccourci ⌘K, réglages). Barre du haut : date, semaine de saison,
 bouclier, bouton **LANCER** (blanc). Grille 12 colonnes : à gauche une grande
 carte « Prochain match » (A — Force, 8 exercices, ~55 min, bouton LANCER) et

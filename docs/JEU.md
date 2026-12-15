@@ -37,7 +37,7 @@ Un personnage dessiné en SVG (traits blancs lumineux, ombre rouge décalée, tr
 
 - Sur l'Accueil, en grand : il respire, suit la souris du regard, s'embrase au survol,
   répond au clic par une courte réplique (phrases originales).
-- **Avant / Maintenant** (onglet Corps) : l'avatar du jour 1 à côté de celui d'aujourd'hui.
+- **Avant / Maintenant** (bouton de l'accueil) : l'avatar du jour 1 à côté de celui d'aujourd'hui.
 - Pendant le match, il change de pose à chaque série validée ; sueur et aura montent avec
   l'avancement de la séance.
 - « Las » reste doux : épaules un peu basses, regard baissé, réplique d'encouragement.
@@ -45,7 +45,9 @@ Un personnage dessiné en SVG (traits blancs lumineux, ombre rouge décalée, tr
 
 ## 2. Coffres de fin de match
 
-Chaque match terminé donne **un coffre**. Il s'ouvre juste après l'écran Victoire.
+Chaque match **du programme** donne **un coffre** : un par jour, trois par semaine. Il s'ouvre
+juste après l'écran Victoire. Un match en plus reste dans l'historique et compte pour l'elo
+(règles inchangées), mais n'ouvre pas de coffre : le panneau du match le dit, sans reproche.
 
 **Rareté** : commun 62 %, rare 26 %, épique 9 %, légendaire 3 %, tirée à partir de l'identifiant
 du match (donc la même après un import). La lueur du coffre annonce la rareté avant l'ouverture ;
@@ -97,7 +99,7 @@ chaînes, yeux multiples). Il a **100 PV** (80 en semaine chargée).
 
 | Action de la semaine | Dégâts |
 |---|---|
-| Match terminé | 30 |
+| Match terminé (un par jour, trois par semaine) | 30 |
 | Journée « protéines + shake + sommeil » cochée | 2 (10 max) |
 | Point faible du boss atteint | 30 (une fois) |
 
@@ -129,6 +131,8 @@ Trois matchs et cinq bonnes journées suffisent ; le point faible donne de la ma
 Douze étages dessinés, du pied de la tour au sommet. Chaque semaine complète **éclaire** son
 étage (vitraux rouges). La semaine 8 est un sanctuaire, le sommet est le trône du Seigneur.
 L'étage en cours pulse et montre son boss. La tour est l'image principale de l'onglet Jouer.
+Cliquer un étage affiche son boss, son état (vaincu, enfui, endormi), ses coups, sa récompense
+et la semaine du programme (phase, séries, RIR). Sous le détail, un lien mène au récit.
 
 ## 5. Combo en match
 
@@ -142,9 +146,15 @@ Un record battu pendant une série déclenche un « CRACK ! » dessiné à l'enc
 
 ## 6. Collection, titres, prochaine récompense
 
-- **Onglet Collection** (touche `8`) : garde-robe (l'avatar en grand, emplacements à équiper),
-  titres, fonds, gestes, bestiaire et galerie (chapitres et pages). Ce qui n'est pas encore
-  obtenu apparaît **en silhouette** avec sa rareté.
+- **Onglet Collection** (touche `8`), quatre vues :
+  - **Garde-robe** : l'avatar en grand (survoler un objet l'essaie), emplacements, titres, fonds, gestes ;
+  - **Récit** : les chapitres ouverts, et le rang qui ouvre les suivants ;
+  - **Bestiaire** : les douze boss, en silhouette tant qu'ils n'ont pas été croisés ;
+  - **Pages perdues** : les fragments trouvés dans les coffres.
+
+  Ce qui n'est pas encore obtenu apparaît **en silhouette** avec sa rareté.
+- **Titres** : gagnés dans les coffres ou en battant un boss (« Celui qui se pèse », « Briseur de garde »…), affichés
+  sous ton nom à l'accueil.
 - **Prochaine récompense** : toujours visible dans la barre latérale (vie du boss, prochain coffre).
 - **Changement d'onglet** : la page se tourne, comme dans un manga (simple fondu en mouvement réduit).
 
@@ -154,14 +164,17 @@ Huit chapitres, un par rang (Fer → Arétè), de 2 à 4 cases chacun. Ils racon
 combattant revenu de la maladie dans une tour gothique où chaque étage garde une ombre de
 lui-même. Les cases sont des compositions SVG qui réutilisent **ton** avatar, avec ton équipement.
 Les textes sont des phrases originales, sans personnage ni univers repris d'une œuvre existante.
-Un nouveau chapitre se débloque à chaque promotion de rang et s'ouvre juste après l'animation.
+Un chapitre se débloque au **plus haut rang atteint** : une rétrogradation ne le reprend jamais.
+Il s'ouvre en plein écran juste après l'animation de promotion, puis se relit dans
+Collection › Récit (ou depuis la Tour). Récitatifs et onomatopées sont placés loin des visages.
 
 ## Garde-fous
 
 - Rien ne punit le repos, la décharge, une blessure ou une maladie. Bouclier = boss qui dort.
 - Pas de faux compte à rebours, pas de culpabilisation, pas de notification de plus.
 - Aucune récompense pour faire **plus** que le programme : séries, charges et repos restent
-  ceux de la double progression.
+  ceux de la double progression ; coffres et coups au boss s'arrêtent à un match par jour et
+  trois par semaine (testé dans `src/game/__tests__/bosses.test.ts`).
 - Rien d'emprunté à un jeu, un manga ou un anime existant : noms, visuels et textes sont originaux.
 - Chaque animation se passe (clic, `Échap`), elles passent une par une ; mouvement réduit
   et son coupé sont respectés.

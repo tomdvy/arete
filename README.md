@@ -12,18 +12,20 @@ Tes données restent sur ton appareil.
 - **En ligne** : <https://tomdvy.github.io/arete/>
 - **Guide pas à pas** (installer sur Mac, lancer, mettre à jour) : [docs/GUIDE-DEBUTANT.md](docs/GUIDE-DEBUTANT.md)
 - **Direction artistique** (palette, typo, rangs, animations) : [docs/DA.md](docs/DA.md)
+- **Le jeu** (avatar, coffres, boss, tour, combo, collection, récit) : [docs/JEU.md](docs/JEU.md)
 
 ## Ce que fait l'app
 
 | Onglet | Touche | Contenu |
 |---|---|---|
-| **Accueil** | `1` | Match du jour, quêtes du jour (protéines, shake, sommeil, handstand, pesée), rang, elo sur 8 semaines, série, phrase du jour |
-| **Jouer** | `2` | Matchs A (Force) et B (Volume), saison de 12 semaines (décharges en semaines 8 et 12) |
+| **Accueil** | `1` | Ton avatar à l'encre (Avant / Maintenant), boss de la semaine, match du jour, quêtes du jour (protéines, shake, sommeil, handstand, pesée), rang, elo sur 8 semaines, série, phrase du jour |
+| **Jouer** | `2` | La Tour de la saison (12 étages, un boss par semaine), matchs A (Force) et B (Volume), décharges en semaines 8 et 12 |
 | **Planning** | `3` | Emploi du temps, replanification d'un match raté, mode « semaine chargée » |
 | **Corps** | `4` | Moyenne hebdomadaire, courbe 55 → 62 kg, zone idéale 0,3–0,5 kg/sem, conseils caloriques, hygiène sur 7 jours |
 | **Équilibre** | `5` | Arbre de compétences handstand (5 niveaux) avec chrono |
 | **Carrière** | `6` | Courbe d'elo, journal des gains et pertes, échelle des rangs, épreuves |
 | **Trophées** | `7` | 26 trophées en 4 raretés (commun, rare, épique, légendaire) |
+| **Collection** | `8` | Garde-robe de l'avatar, récit en chapitres, bestiaire des boss, pages perdues |
 
 ### Le classement
 
@@ -38,6 +40,27 @@ Tes données restent sur ton appareil.
 - **Protection** : après une montée de division, tu ne peux pas retomber dans la division du dessous pendant 14 jours.
 - **Épreuves** : à partir d'Argent, passer au rang suivant demande aussi de réussir une série
   d'épreuves (comme une série de promotion).
+
+### Le jeu
+
+Au-dessus du classement (dont les règles ne changent pas), Arétè est un jeu. Détails : [docs/JEU.md](docs/JEU.md).
+
+- **Avatar** : un combattant dessiné à l'encre, construit à partir de tes vraies données (poids,
+  force, cou, handstand, série). Il change avec toi et porte l'équipement que tu gagnes.
+- **Coffres** : chaque match du programme en ouvre un (un par jour, trois par semaine), de commun
+  à légendaire, avec équipement, titres, fonds, gestes et pages. Trois mini-objectifs par match,
+  un défi surprise de temps en temps, une **Lune de sang** par mois (deux coffres).
+- **Boss de la semaine** : une ombre de toi, 100 PV. Chaque match, chaque bonne journée et son
+  point faible le frappent ; le coup final le fait voler en éclats. Non vaincu, il s'enfuit, sans perte.
+- **La Tour** : la saison en 12 étages, éclairés semaine après semaine ; sanctuaire en semaine 8,
+  Seigneur au sommet.
+- **Combo** : les séries validées dans les temps et dans la fourchette font monter un ×N ;
+  l'avatar se bat à côté de toi pendant le match.
+- **Récit** : huit chapitres manga originaux, un par rang atteint.
+- **Prochaine récompense** : toujours visible dans la barre latérale.
+
+Garde-fous : rien ne punit le repos, la décharge, une blessure ou une maladie ; rien ne récompense
+de faire plus que le programme ; pas de faux compte à rebours ni de notification de plus.
 
 ### Les animations
 
@@ -64,7 +87,7 @@ phrases sont des phrases originales, signées « Arétè » et jamais attribuée
 |---|---|---|
 | Partout | `⌘K` | Palette de commandes |
 | Partout | `⌘,` | Réglages |
-| Partout | `1` … `7` | Changer d'onglet |
+| Partout | `1` … `8` | Changer d'onglet |
 | Partout | `L` | Lancer le match (ou le reprendre) |
 | Partout | `P` | Noter son poids |
 | Partout | `?` | Liste des raccourcis |
@@ -112,11 +135,20 @@ src/
 ├── data/quotes.ts   Citations vérifiées et phrases originales
 ├── store/           Store Zustand + sauvegarde IndexedDB ; état de l'interface (file d'animations)
 ├── hooks/           Données dérivées, raccourcis, mouvement réduit
+├── game/           Le jeu, recalculé à partir des faits
+│   ├── look.ts, rig.ts, Avatar.tsx   Avatar paramétrique (paramètres, poses, dessin SVG)
+│   ├── items.ts, loot.ts, inventory.ts   Objets, coffres (tirage déterministe), inventaire
+│   ├── counted.ts       Matchs qui comptent pour le jeu (1 par jour, 3 par semaine)
+│   ├── objectives.ts, moon.ts, combo.ts   Mini-objectifs, défi surprise, Lune de sang, combo
+│   ├── bosses.ts, Tower.tsx   Boss de la semaine, carte de la saison
+│   ├── story.ts, StoryPanels.tsx   Chapitres du récit et leurs cases
+│   ├── seen.ts          Ce qui a déjà été montré (pour ne pas rejouer les animations)
+│   └── *Fx.tsx          Coffre, coups au boss, nouveau chapitre
 ├── fx/              Animations : file, jauge PR, Victoire, promotion, badges, toast…
 ├── charts/          Courbes (elo, poids) et heatmap, en SVG
 ├── lib/             Sons synthétisés, vibrations, notifications, export .ics
 ├── ui/              Barre latérale, emblèmes de rang, composants
-├── screens/         Les 7 onglets, le match en cours, les réglages
+├── screens/         Les 8 onglets, le match en cours, les réglages
 └── styles/          tokens.css (palette) → base → components → screens → fx → gothic.css
 public/
 ├── icons/           Icônes de l'app (source : scripts/icon.svg)
@@ -124,7 +156,9 @@ public/
 ```
 
 Principe : seuls les faits (matchs, pesées, tenues, quêtes) sont sauvegardés. Elo, rang, série,
-trophées et conseils sont recalculés à partir de ces faits : ils restent cohérents, même après un import.
+trophées, conseils, coffres, boss, avatar et chapitres sont recalculés à partir de ces faits : ils
+restent cohérents, même après un import. Le jeu n'ajoute que tes choix (équipement porté, titre,
+fond) et la mémoire de ce qui t'a déjà été montré.
 
 Recalibrer les rangs : `CALIBRATE=1 npx vitest run src/core/__tests__/calibrate.test.ts --silent=false`
 
@@ -132,4 +166,5 @@ Recalibrer les rangs : `CALIBRATE=1 npx vitest run src/core/__tests__/calibrate.
 
 Polices : Grenze Gotisch, Oswald, Inter, JetBrains Mono (SIL Open Font License, via Fontsource).
 Bibliothèques : React, Motion, Zustand, idb-keyval, vite-plugin-pwa.
-Les rangs, emblèmes et visuels sont originaux : aucun logo, nom de rang ou visuel n'est repris d'un jeu existant.
+Les rangs, emblèmes, avatar, boss, objets, récit et visuels sont originaux : aucun nom, logo,
+personnage, visuel, police ou musique n'est repris d'un jeu, d'un manga ou d'un anime existant.

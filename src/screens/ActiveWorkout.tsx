@@ -23,6 +23,7 @@ import { haptic, sound } from '../lib/feedback'
 import { matchEndFx, takeEloFrames } from '../fx/sequence'
 import { takeGameFx } from '../game/seen'
 import { LiveGoals } from '../game/MatchGoals'
+import { MatchFighter } from '../game/MatchFighter'
 import { regularity } from '../core/streak'
 import { notifyNow } from '../lib/notifications'
 import { useStore } from '../store/useStore'
@@ -224,6 +225,7 @@ function MatchBody({ a }: { a: ActiveWorkoutT }) {
               </button>
             )
           })}
+          <MatchFighter a={a} date={date} />
         </aside>
 
         {/* Exercice courant */}

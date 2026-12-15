@@ -451,3 +451,40 @@
   .tower-stats b { font-size: 24px; }
   .tw-portrait { height: 220px; max-width: 260px; }
 }
+
+/* ===========================================================================
+   Combattant pendant le match (combo)
+   =========================================================================== */
+.fighter {
+  flex: none;
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: 128px 1fr;
+  grid-template-rows: auto auto;
+  gap: 4px 12px;
+  padding: 10px 12px 12px 0;
+  border-top: 1px solid var(--line);
+  position: relative;
+}
+.fighter-stage { position: relative; grid-row: 1; height: 168px; overflow: hidden; background: radial-gradient(circle at 50% 40%, rgba(224, 35, 63, 0.18), transparent 70%); }
+.fighter-stage .avatar { position: absolute; width: 230px; left: -51px; top: -4px; }
+.fighter.is-hot .fighter-stage { background: radial-gradient(circle at 50% 40%, rgba(255, 106, 61, 0.35), transparent 70%); }
+.fighter-combo { display: grid; align-content: center; gap: 2px; }
+.fighter-n { font: 400 54px/1 var(--font-goth); color: var(--text); text-shadow: 3px 2px 0 var(--accent-2); display: inline-block; transform-origin: left center; }
+.fighter.is-hot .fighter-n { color: #ffd2a8; text-shadow: 3px 2px 0 var(--accent-2), 0 0 18px rgba(255, 106, 61, 0.7); }
+.fighter-help { grid-column: 1 / -1; margin: 4px 0 0; line-height: 1.35; }
+.fighter-sfx {
+  position: absolute;
+  top: 14px;
+  left: 4px;
+  z-index: 2;
+  white-space: nowrap;
+  font: 400 34px/1 var(--font-goth);
+  color: var(--text);
+  -webkit-text-stroke: 1px #070707;
+  text-shadow: 3px 3px 0 var(--accent);
+  pointer-events: none;
+}
+.fighter-sfx.k-record { font-size: 40px; color: #fff3d6; text-shadow: 3px 3px 0 var(--gold-2), 0 0 16px rgba(230, 180, 90, 0.7); }
+.fighter-sfx.k-break { font: 700 15px var(--font-display); letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-2); text-shadow: none; -webkit-text-stroke: 0; padding: 4px 8px; background: rgba(7, 7, 7, 0.8); border: 1px solid var(--line-2); top: 74px; }
+@media (max-width: 1100px) { .fighter { grid-template-columns: 100px 1fr; } .fighter-stage { height: 140px; } .fighter-stage .avatar { width: 190px; left: -45px; } }

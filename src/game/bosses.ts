@@ -14,6 +14,7 @@ import { regularity } from '../core/streak'
 import type { AppData, ISODate, WorkoutLog } from '../core/types'
 import type { ShadeStyle } from './Avatar'
 import { combo } from './combo'
+import { countedMatchIds } from './counted'
 import type { Look } from './look'
 
 export const BOSS_HP = 100
@@ -95,12 +96,14 @@ type BossData = Pick<AppData, 'workouts' | 'weights' | 'handstand' | 'checklist'
 interface Ctx {
   records: ReturnType<typeof allRecords>
   comboMax: Map<string, number>
+  /** Matchs qui frappent : un par jour, trois par semaine. */
+  counted: Set<string>
 }
 
 function makeCtx(data: BossData): Ctx {
   const comboMax = new Map<string, number>()
   for (const w of data.workouts) comboMax.set(w.id, combo({ busy: w.busy, exercises: w.exercises }).max)
-  return { records: allRecords(data), comboMax }
+  return { records: allRecords(data), comboMax, counted: countedMatchIds(data.workouts) }
 }
 
 const endOfDay = (d: ISODate) => fromISO(d).getTime() + 20 * 3600_000
@@ -145,7 +148,8 @@ function computeBoss(data: BossData, monday: ISODate, date: ISODate, ctx: Ctx): 
   const sunday = addDays(monday, 6)
   const until = date < sunday ? date : sunday
   const inWeek = (d: ISODate) => d >= monday && d <= until
-  const matches = data.workouts.filter((w) => inWeek(w.date)).sort((a, b) => a.finishedAt - b.finishedAt)
+  const counted = ctx.counted
+  const matches = data.workouts.filter((w) => inWeek(w.date) && counted.has(w.id)).sort((a, b) => a.finishedAt - b.finishedAt)
   const weak = weakEvents(def, data, ctx, monday, until, pos.week)
   const weakProgress: [number, number] = [Math.min(weak.times.length, weak.need), weak.need]
   const weakDone = weak.need > 0 && weak.times.length >= weak.need

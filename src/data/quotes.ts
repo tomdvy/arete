@@ -69,7 +69,7 @@ export const ANCIENT: Quote[] = [
   q('se-76', 'Personne n’est devenu sage par hasard.', 'Sénèque', 'Lettres à Lucilius, 76, 6', ['workoutDone']),
   q('se-28', 'C’est d’âme qu’il faut changer, non de ciel.', 'Sénèque', 'Lettres à Lucilius, 28, 1', []),
   q('se-prov', 'Le feu éprouve l’or ; l’adversité, les hommes courageux.', 'Sénèque', 'De la providence, 5, 10', ['missed', 'weightFlat']),
-  q('se-brev', 'Nous ne recevons pas une vie brève, c’est nous qui la rendons telle ; nous n’en manquons pas, nous la gaspillons.', 'Sénèque', 'De la brièveté de la vie, 1, 3', ['absent']),
+  q('se-brev', 'Nous ne recevons pas une vie brève, c’est nous qui la rendons telle ; nous n’en manquons pas, nous la gaspillons.', 'Sénèque', 'De la brièveté de la vie, 1, 3', ['daily']),
 
   // Épictète
   q('ep-i-15', 'Rien de grand ne naît tout d’un coup, pas même la grappe de raisin ou la figue. Laisse d’abord fleurir, puis venir le fruit, puis mûrir.', 'Épictète', 'Entretiens, I, 15, 7', ['weightFlat', 'weightUp']),
@@ -81,7 +81,7 @@ export const ANCIENT: Quote[] = [
 
   // Socrate (par Platon et Xénophon)
   q('so-apo', 'Une vie sans examen ne vaut pas la peine d’être vécue.', 'Socrate', 'Platon, Apologie de Socrate, 38a', ['sunday']),
-  q('so-mem', 'C’est une honte de vieillir par négligence avant d’avoir vu quel homme tu pourrais devenir en portant ton corps au plus haut de sa beauté et de sa force.', 'Socrate', 'Xénophon, Mémorables, III, 12, 8', ['absent', 'workoutDone']),
+  q('so-mem', 'C’est une honte de vieillir par négligence avant d’avoir vu quel homme tu pourrais devenir en portant ton corps au plus haut de sa beauté et de sa force.', 'Socrate', 'Xénophon, Mémorables, III, 12, 8', ['workoutDone']),
 
   // Aristote
   q('ar-en-1', 'Une hirondelle ne fait pas le printemps, ni un seul jour : de même, ce n’est ni un seul jour ni un court moment qui font un homme heureux.', 'Aristote', 'Éthique à Nicomaque, I, 6 (1098a18)', ['sunday', 'weightFlat']),
@@ -103,7 +103,7 @@ export const ORIGINAL: Quote[] = [
   o('o-d1', 'Tu n’as pas perdu dix kilos. Tu as gagné la preuve que tu peux tout reconstruire.', ['daily']),
   o('o-d2', 'La motivation te fait commencer. La régularité te fait arriver.', ['daily']),
   o('o-d3', 'Une séance moyenne faite vaut mieux qu’une séance parfaite rêvée.', ['daily', 'busyWeek']),
-  o('o-d4', 'Chaque assiette finie, c’est une brique du temple.', ['daily', 'weightFlat']),
+  o('o-d4', 'Chaque assiette finie, c’est une pierre de la tour.', ['daily', 'weightFlat']),
   o('o-d5', 'Le corps se reconstruit en silence. Fais ta part, il fera la sienne.', ['daily', 'weightFlat']),
   o('o-d6', 'Personne ne voit les séances du mardi soir. Tout le monde verra le résultat.', ['daily']),
   o('o-d7', 'Ne compte pas les jours. Fais que les jours comptent, trois fois par semaine.', ['daily']),
@@ -115,7 +115,7 @@ export const ORIGINAL: Quote[] = [
   o('o-d13', 'L’épreuve t’a pris du poids. Elle ne t’a pas pris la volonté.', ['daily']),
   o('o-d14', 'Mange comme si c’était ton entraînement. Parce que ça l’est.', ['daily', 'weightFlat']),
   o('o-d15', 'Dors. Les muscles se construisent la nuit, pas sur ton téléphone.', ['daily']),
-  o('o-d16', 'Les colonnes du temple n’ont pas été posées en un jour. Les tiennes non plus.', ['daily']),
+  o('o-d16', 'Les étages de la tour n’ont pas été posés en un jour. Les tiens non plus.', ['daily']),
   o('o-d17', 'Être régulier, c’est battre la version de toi qui trouve toujours une bonne raison.', ['daily']),
   o('o-d18', 'Un kilo par mois, c’est lent. Douze kilos dans un an, c’est une autre vie.', ['daily', 'weightUp']),
   o('o-d19', 'Tu n’as pas besoin d’être motivé. Tu as besoin d’être là.', ['daily', 'absent']),
@@ -123,7 +123,7 @@ export const ORIGINAL: Quote[] = [
 
   // Séance validée
   o('o-w1', 'Séance gravée dans le marbre. Personne ne pourra te la reprendre.', ['workoutDone']),
-  o('o-w2', 'Une pierre de plus au temple.', ['workoutDone']),
+  o('o-w2', 'Une pierre de plus à la tour.', ['workoutDone']),
   o('o-w3', 'Ce soir, tu es plus fort que ce matin. Mange, dors, recommence.', ['workoutDone']),
   o('o-w4', 'Fait. C’est le plus beau mot de la langue française.', ['workoutDone']),
   o('o-w5', 'Tu avais une excuse à portée de main. Tu ne l’as pas prise.', ['workoutDone']),
@@ -135,8 +135,8 @@ export const ORIGINAL: Quote[] = [
   o('o-m4', 'Le programme s’adapte à ta vie. Toi, adapte-toi juste au prochain créneau.', ['missed']),
 
   // Absence de 3 jours
-  o('o-a1', 'Content de te revoir. Le temple ne bouge pas : il t’attendait.', ['absent']),
-  o('o-a2', 'Trois jours d’absence, ce n’est rien. Trois semaines, ce serait une habitude. Reviens aujourd’hui.', ['absent']),
+  o('o-a1', 'Content de te revoir. La tour ne bouge pas : elle t’attendait.', ['absent']),
+  o('o-a2', 'Trois jours d’absence, ce n’est rien. Une séance, et tout reprend.', ['absent']),
   o('o-a3', 'Tu n’as rien perdu. Tu as juste une séance à faire.', ['absent']),
 
   // Prise de poids
@@ -167,7 +167,7 @@ export const ORIGINAL: Quote[] = [
   o('o-h2', 'Étape validée. L’équilibre, c’est mille petites corrections qui ne se voient pas.', ['handstand']),
 
   // Nouveau rang
-  o('o-k1', 'Ton nom monte d’un rang dans le temple. Il a été gagné, pas donné.', ['rankUp']),
+  o('o-k1', 'Ton nom monte d’un rang. Il a été gagné, pas donné.', ['rankUp']),
   o('o-k2', 'Nouveau rang. Les dieux regardent ceux qui reviennent chaque semaine.', ['rankUp']),
 
   // Bilan du dimanche

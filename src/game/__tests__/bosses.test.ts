@@ -4,6 +4,7 @@ import { addDays } from '../../core/dates'
 import type { AppData, WorkoutLog } from '../../core/types'
 import { allBosses, BOSS_HP, BOSS_HP_BUSY, BOSSES, bossOfWeek, HIT, seasonBosses } from '../bosses'
 import { bossChest, inventory } from '../inventory'
+import { matchChests } from '../loot'
 
 // Le programme commence le lundi 4 janvier 2027.
 const W1 = '2027-01-04'
@@ -28,6 +29,15 @@ describe('boss de la semaine', () => {
     expect(3 * HIT.match + HIT.dayMax).toBe(BOSS_HP)
     expect(b.status).toBe('down')
     expect(b.hp).toBe(0)
+  })
+
+  it('un 4e match ou un 2e match le même jour ne frappe pas et n’ouvre pas de coffre', () => {
+    const extra = { ...match(addDays(W1, 4)), id: 'double', finishedAt: at(addDays(W1, 4), 20).getTime() }
+    const d: AppData = { ...fresh(), workouts: [match(W1), match(addDays(W1, 2)), match(addDays(W1, 4)), extra, match(addDays(W1, 5))] }
+    const b = bossOfWeek(d, addDays(W1, 6))!
+    expect(BOSS_HP - b.hp).toBe(3 * HIT.match)
+    expect(b.status).not.toBe('down')
+    expect(matchChests(d).filter((c) => c.source === 'match')).toHaveLength(3)
   })
 
   it('les bonnes journées plafonnent à 10 dégâts', () => {

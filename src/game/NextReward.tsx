@@ -8,6 +8,7 @@ import { useDerived } from '../hooks/useDerived'
 import { useStore } from '../store/useStore'
 import { useUI } from '../store/ui'
 import { Icon } from '../ui/Icon'
+import { nextMatchCounts } from './counted'
 import { inventory } from './inventory'
 import { RARITY_RANK } from './items'
 import { PITY_AFTER } from './loot'
@@ -23,10 +24,12 @@ export function NextReward() {
     let since = 0
     for (const c of inv.chests) since = RARITY_RANK[c.rarity] >= RARITY_RANK.epique ? 0 : since + 1
     const pityIn = Math.max(1, PITY_AFTER + 1 - since)
-    const moon = isBloodMoon(d.date, data.profile) && !data.workouts.some((w) => w.date === d.date)
-    return { boss, pityIn, moon }
+    const counts = nextMatchCounts(data.workouts, d.date)
+    const moon = counts && isBloodMoon(d.date, data.profile)
+    return { boss, pityIn, moon, counts }
   }, [data, d.date])
-  const { boss, pityIn, moon } = info
+  const { boss, pityIn, moon, counts } = info
+  const weekDone = !counts && !data.workouts.some((w) => w.date === d.date)
 
   return (
     <button className="next-reward" onClick={() => setTab('play')} aria-label="Prochaine récompense">
@@ -43,7 +46,7 @@ export function NextReward() {
       {boss?.def.sanctuary && <span className="nr-line tiny faint">Sanctuaire : {boss.status === 'lit' ? 'éclairé' : `${boss.weakProgress[0]}/2 matchs`}</span>}
       <span className="nr-line nr-chest tiny">
         <Icon name="chest" size={13} />
-        <span>{moon ? 'Lune de sang : 2 coffres au prochain match' : pityIn <= 3 ? `Épique garanti dans ${pityIn} coffre${pityIn > 1 ? 's' : ''}` : 'Un coffre au prochain match'}</span>
+        <span>{weekDone ? 'Semaine faite : prochain coffre lundi' : !counts ? 'Coffre du jour ouvert · prochain demain' : moon ? 'Lune de sang : 2 coffres au prochain match' : pityIn <= 3 ? `Épique garanti dans ${pityIn} coffre${pityIn > 1 ? 's' : ''}` : 'Un coffre au prochain match'}</span>
       </span>
     </button>
   )

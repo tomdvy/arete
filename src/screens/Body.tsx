@@ -48,8 +48,8 @@ export function Body() {
   const last7 = Array.from({ length: 7 }, (_, i) => addDays(d.date, i - 6))
 
   const rate = lastDelta?.perWeek
-  const rateTone = rate === undefined ? undefined : rate >= IDEAL_RATE.min && rate <= IDEAL_RATE.max ? 'win' : rate > IDEAL_RATE.max ? 'warn' : 'loss'
-  const rateLabel = rate === undefined ? null : rate >= IDEAL_RATE.min && rate <= IDEAL_RATE.max ? 'Dans la zone' : rate > IDEAL_RATE.max ? 'Trop rapide' : 'Trop lent'
+  const rateTone = rate === undefined ? undefined : rate >= IDEAL_RATE.min && rate <= IDEAL_RATE.max ? 'win' : rate > IDEAL_RATE.max ? 'warn' : undefined
+  const rateLabel = rate === undefined ? null : rate >= IDEAL_RATE.min && rate <= IDEAL_RATE.max ? 'Dans la zone' : rate > IDEAL_RATE.max ? 'Au-dessus de la zone' : 'Sous la zone'
 
   return (
     <div className="screen grid-12">

@@ -9,6 +9,7 @@ import type { WorkoutResult } from '../core/actions'
 import type { EloFrame } from '../core/elo'
 
 /** Onglets de la barre latérale, dans l'ordre des raccourcis 1 à 8. */
+export type CollectionView = 'wardrobe' | 'story' | 'bestiary' | 'pages'
 export type Tab = 'home' | 'play' | 'planning' | 'body' | 'balance' | 'career' | 'trophies' | 'collection'
 export const TAB_ORDER: Tab[] = ['home', 'play', 'planning', 'body', 'balance', 'career', 'trophies', 'collection']
 
@@ -64,6 +65,9 @@ interface UIState {
   workoutOpen: boolean
   setWorkoutOpen: (open: boolean) => void
   setTab: (tab: Tab) => void
+  /** Vue de l'écran Collection (garde-robe, récit, bestiaire, pages). */
+  collectionView: CollectionView
+  openCollection: (view: CollectionView) => void
   openModal: (m: ModalId) => void
   closeModal: () => void
   /** Ajoute des animations à la file. */
@@ -88,6 +92,8 @@ export const useUI = create<UIState>((set) => ({
   workoutOpen: false,
   setWorkoutOpen: (workoutOpen) => set({ workoutOpen }),
   setTab: (tab) => set({ tab }),
+  collectionView: 'wardrobe',
+  openCollection: (collectionView) => set({ collectionView, tab: 'collection' }),
   openModal: (modal) => set({ modal }),
   closeModal: () => set({ modal: null }),
   pushFx: (...items) => set((s) => ({ fx: [...s.fx, ...items] })),

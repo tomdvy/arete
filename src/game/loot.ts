@@ -8,6 +8,7 @@
  */
 import type { AppData, ISODate } from '../core/types'
 import { CHEST_POOL, RARITIES, RARITY_RANK, STARTER_IDS, type Item, type Rarity } from './items'
+import { countedMatchIds } from './counted'
 import { isBloodMoon } from './moon'
 import { challengeDone, challengeOf, evaluateObjectives } from './objectives'
 import { hash, rand } from './rng'
@@ -48,7 +49,9 @@ export function matchChests(data: GameData): Chest[] {
   const out: Chest[] = []
   const sorted = [...data.workouts].sort((a, b) => a.finishedAt - b.finishedAt)
   const moonUsed = new Set<string>()
+  const counted = countedMatchIds(sorted)
   for (const w of sorted) {
+    if (!counted.has(w.id)) continue
     const before = { ...data, workouts: sorted.filter((x) => x.finishedAt < w.finishedAt) }
     const reasons = ['Match terminé']
     let floor: Rarity = 'commun'

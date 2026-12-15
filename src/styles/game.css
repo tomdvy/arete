@@ -413,7 +413,7 @@
 .tw-ground { stroke: #3a3536; stroke-width: 2; }
 .tw-here path { filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.6)); }
 
-.tower-right { display: grid; grid-template-rows: auto 1fr auto; gap: 18px; padding: 28px 0 22px; min-width: 0; }
+.tower-right { display: grid; grid-template-rows: auto 1fr auto auto; gap: 14px; padding: 28px 0 22px; min-width: 0; }
 .tower-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; }
 .tower-title { margin: 4px 0 0; font: 400 64px/0.95 var(--font-goth); text-shadow: 4px 3px 0 var(--accent-2); }
 .tower-title small { font-size: 28px; color: var(--text-3); text-shadow: none; }
@@ -651,3 +651,10 @@
   .st-grid { grid-template-columns: 1fr; grid-auto-rows: 240px; }
   .panels-2 .st-grid { grid-auto-rows: 300px; }
 }
+
+/* Lien vers le récit, sous le détail de l'étage. */
+.tower-story { display: flex; align-items: center; gap: 14px; padding: 12px 14px; text-align: left; border: 1px solid var(--line); background: linear-gradient(90deg, rgba(224, 35, 63, 0.08), transparent 60%); transition: border-color var(--fast); }
+.tower-story:hover { border-color: var(--line-3); }
+.tower-story-ch { font: 400 19px/1 var(--font-goth); white-space: nowrap; }
+.tower-story-go { display: inline-flex; align-items: center; gap: 4px; color: var(--text-2); }
+@media (max-width: 900px) { .tower-story { flex-wrap: wrap; gap: 6px 12px; } }

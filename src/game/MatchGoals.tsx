@@ -7,6 +7,7 @@ import { useMemo } from 'react'
 import type { ActiveWorkout, ISODate, WorkoutLog } from '../core/types'
 import { useStore } from '../store/useStore'
 import { Icon } from '../ui/Icon'
+import { nextMatchCounts } from './counted'
 import { isBloodMoon } from './moon'
 import { activeAsMatch, challengeDone, challengeOf, evaluateObjectives, objectivesOf, type Objective } from './objectives'
 
@@ -26,9 +27,10 @@ export function LiveGoals({ a, date }: { a: ActiveWorkout; date: ISODate }) {
   const m = useMemo(() => activeAsMatch(a, date), [a, date])
   const goals = useMemo(() => evaluateObjectives(data, m), [data, m])
   const firstToday = !data.workouts.some((w) => w.date === date)
-  const challenge = useMemo(() => (firstToday ? challengeOf(data, date) : null), [data, date, firstToday])
+  const counts = nextMatchCounts(data.workouts, date)
+  const challenge = useMemo(() => (counts ? challengeOf(data, date) : null), [data, date, counts])
   const won = challenge ? challengeDone(data, challenge, m) : false
-  const moon = firstToday && isBloodMoon(date, data.profile)
+  const moon = counts && isBloodMoon(date, data.profile)
   const stars = goals.filter((g) => g.done).length
   return (
     <section className="live-goals" aria-label="Objectifs du match">
@@ -39,7 +41,11 @@ export function LiveGoals({ a, date }: { a: ActiveWorkout; date: ISODate }) {
         </span>
       </div>
       <ul className="goals">{goals.map((g) => <Row key={g.id} o={g} />)}</ul>
-      <p className="tiny faint">{stars === 3 ? 'Trois étoiles : coffre rare au minimum.' : '3 étoiles = coffre rare au minimum.'}</p>
+      <p className="tiny faint">
+        {!counts
+          ? firstToday ? 'Semaine déjà complète : ce match est en plus, sans coffre ni coup au boss. Le repos aussi fait monter.' : 'Deuxième match du jour : sans coffre ni coup au boss.'
+          : stars === 3 ? 'Trois étoiles : coffre rare au minimum.' : '3 étoiles = coffre rare au minimum.'}
+      </p>
       {challenge && (
         <div className={`challenge ${won ? 'done' : ''}`}>
           <span className="eyebrow">Défi surprise{won ? ' · réussi' : ''}</span>

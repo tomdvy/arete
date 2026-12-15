@@ -26,8 +26,8 @@ import { useStore } from '../store/useStore'
 import { RARITY_LABEL } from '../ui/game'
 import { Icon } from '../ui/Icon'
 import { Card, CardHead, Segmented } from '../ui/kit'
+import { useUI } from '../store/ui'
 
-type View = 'wardrobe' | 'story' | 'bestiary' | 'pages'
 
 const style = (i: Item) => ({ '--rar': RARITY_HEX[i.rarity] }) as React.CSSProperties
 
@@ -223,7 +223,8 @@ function StoryView() {
 }
 
 export function Collection() {
-  const [view, setView] = useState<View>('wardrobe')
+  const view = useUI((st) => st.collectionView)
+  const setView = useUI((st) => st.openCollection)
   const { owned } = useGame()
   const counts = useMemo(() => {
     const kinds: ItemKind[] = ['gear', 'title', 'background', 'emote', 'page']

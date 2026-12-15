@@ -10,6 +10,9 @@ import { CYCLE } from '../core/program'
 import { useDerived } from '../hooks/useDerived'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { useStore } from '../store/useStore'
+import { useUI } from '../store/ui'
+import { RANKS } from '../core/xp'
+import { CHAPTERS, chaptersUnlocked } from './story'
 import { Icon } from '../ui/Icon'
 import { Card } from '../ui/kit'
 import { Avatar } from './Avatar'
@@ -210,10 +213,27 @@ export function Tower() {
         <AnimatePresence mode="wait">
           <FloorDetail key={selected} f={floors[selected]} i={selected} reduced={reduced} />
         </AnimatePresence>
+        <StoryLine />
         <p className="tiny faint tower-foot">
           Une semaine complète éclaire son étage. Match −{HIT.match} PV au boss, bonne journée −{HIT.day}, point faible −{HIT.weak}. Un boss non vaincu s’enfuit : aucune perte.
         </p>
       </div>
     </Card>
+  )
+}
+
+/** Le récit, relié à la tour : dernier chapitre ouvert et le suivant. */
+function StoryLine() {
+  const { elo } = useDerived()
+  const openCollection = useUI((s) => s.openCollection)
+  const n = chaptersUnlocked(elo)
+  const next = CHAPTERS[n]
+  return (
+    <button className="tower-story" onClick={() => openCollection('story')}>
+      <span className="eyebrow">Récit</span>
+      <span className="tower-story-ch">Chapitre {n} · {CHAPTERS[n - 1].title}</span>
+      <span className="tiny faint grow">{next ? `Chapitre ${n + 1} au rang ${RANKS[next.rank].name}` : 'Tous les chapitres sont ouverts'}</span>
+      <span className="tiny tower-story-go">Relire <Icon name="skip" size={12} /></span>
+    </button>
   )
 }

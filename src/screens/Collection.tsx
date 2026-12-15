@@ -16,6 +16,9 @@ import { GEAR_SLOTS, ITEMS, KIND_LABEL, RARITIES, SLOT_LABEL, type GearSlot, typ
 import { RARITY_HEX } from '../game/palette'
 import type { PoseName } from '../game/rig'
 import { useGame } from '../game/useGame'
+import { ChapterPage } from '../game/StoryPanels'
+import { CHAPTERS, chaptersUnlocked } from '../game/story'
+import { RANKS } from '../core/xp'
 import { useDerived } from '../hooks/useDerived'
 import { useReducedMotion } from '../hooks/useReducedMotion'
 import { sound } from '../lib/feedback'
@@ -24,7 +27,7 @@ import { RARITY_LABEL } from '../ui/game'
 import { Icon } from '../ui/Icon'
 import { Card, CardHead, Segmented } from '../ui/kit'
 
-type View = 'wardrobe' | 'bestiary' | 'pages'
+type View = 'wardrobe' | 'story' | 'bestiary' | 'pages'
 
 const style = (i: Item) => ({ '--rar': RARITY_HEX[i.rarity] }) as React.CSSProperties
 
@@ -192,6 +195,33 @@ function Pages() {
   )
 }
 
+function StoryView() {
+  const { elo } = useDerived()
+  const reduced = useReducedMotion()
+  const unlocked = chaptersUnlocked(elo)
+  const [sel, setSel] = useState(unlocked - 1)
+  return (
+    <div className="story-view">
+      <nav className="story-nav" aria-label="Chapitres">
+        {CHAPTERS.map((ch, i) => {
+          const open = i < unlocked
+          return (
+            <button key={i} className={`story-link ${sel === i ? 'is-on' : ''} ${open ? '' : 'is-locked'}`} disabled={!open} onClick={() => { setSel(i); sound.page() }}>
+              <span className="num story-n">{i + 1}</span>
+              <span className="grow">
+                <span className="story-name">{open ? ch.title : '???'}</span>
+                <span className="tiny faint">{open ? `${ch.panels.length} cases` : `Rang ${RANKS[ch.rank].name} requis`}</span>
+              </span>
+              {!open && <Icon name="lock" size={14} />}
+            </button>
+          )
+        })}
+      </nav>
+      <ChapterPage key={sel} ch={CHAPTERS[sel]} index={sel} reduced={reduced} stagger={0.12} />
+    </div>
+  )
+}
+
 export function Collection() {
   const [view, setView] = useState<View>('wardrobe')
   const { owned } = useGame()
@@ -212,7 +242,7 @@ export function Collection() {
   return (
     <div className="screen col-stack">
       <Card className="coll-head">
-        <CardHead icon="chest" eyebrow="Collection" title={<span><b className="num">{have}</b> / {all} objets trouvés</span>} action={<Segmented label="Vue" value={view} onChange={setView} options={[{ value: 'wardrobe', label: 'Garde-robe' }, { value: 'bestiary', label: 'Bestiaire' }, { value: 'pages', label: 'Pages perdues' }]} />} />
+        <CardHead icon="chest" eyebrow="Collection" title={<span><b className="num">{have}</b> / {all} objets trouvés</span>} action={<Segmented label="Vue" value={view} onChange={setView} options={[{ value: 'wardrobe', label: 'Garde-robe' }, { value: 'story', label: 'Récit' }, { value: 'bestiary', label: 'Bestiaire' }, { value: 'pages', label: 'Pages perdues' }]} />} />
         <div className="coll-stats">
           {counts.map((c) => (
             <div key={c.k}><span className="eyebrow">{KIND_LABEL[c.k]}</span><b className="num">{c.have}<small>/{c.all}</small></b></div>
@@ -226,6 +256,7 @@ export function Collection() {
       </Card>
       <Card>
         {view === 'wardrobe' && <Wardrobe />}
+        {view === 'story' && <StoryView />}
         {view === 'bestiary' && <Bestiary />}
         {view === 'pages' && <Pages />}
       </Card>

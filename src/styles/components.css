@@ -324,6 +324,17 @@
   .topbar { padding: 0 20px; }
   .topbar-meta { display: none; }
   .grid-2 { grid-template-columns: 1fr; }
+  .card-head { flex-wrap: wrap; }
+  .card-head .segmented { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+}
+/* Téléphone : la barre du haut garde l'essentiel (titre, série, lancer). */
+@media (max-width: 560px) {
+  .topbar { gap: 8px; padding: 0 12px; }
+  .screen-name { font-size: 18px; letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar-title { flex: 1 1 0; overflow: hidden; }
+  .topbar-stats .icon-btn, .topbar .launch .kbd, .topbar-stats .hud-stat:not(.hot):nth-child(2) { display: none; }
+  .topbar .launch { padding: 0 12px; }
+  .content { padding: 14px; }
 }
 
 /* ======================================================================== */

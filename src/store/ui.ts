@@ -38,6 +38,7 @@ export type Fx =
   | { kind: 'weight'; milestone: number }
   | { kind: 'quests' }
   | { kind: 'chest'; roll: ChestRoll }
+  | { kind: 'chapter'; index: number }
   | { kind: 'boss'; boss: BossState; from: number; hits: BossHit[] }
 
 /** Petit gain non bloquant (quêtes, pesée, handstand) affiché près du rang. */

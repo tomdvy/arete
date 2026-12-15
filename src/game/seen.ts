@@ -7,7 +7,9 @@ import type { AppData, GameSeen, ISODate } from '../core/types'
 import { useUI, type Fx } from '../store/ui'
 import { useStore } from '../store/useStore'
 import type { BossHit, BossState } from './bosses'
+import { eloState } from '../core/elo'
 import { inventory } from './inventory'
+import { chaptersUnlocked } from './story'
 
 const empty = (): GameSeen => ({ chests: [], bosses: {}, chapters: 0 })
 
@@ -37,11 +39,18 @@ export function takeGameFx(date: ISODate): Fx[] {
   const inv = inventory(data, date)
   const monday = weekStart(date)
   const boss = inv.bosses.find((b) => b.weekStart === monday)
+  const chapters = chaptersUnlocked(eloState(data, date))
   if (!data.gameSeen) {
-    patchSeen((s) => ({ ...s, chests: inv.chests.map((c) => c.id), bosses: boss ? { [monday]: boss.hp } : {} }))
+    patchSeen((s) => ({ ...s, chests: inv.chests.map((c) => c.id), bosses: boss ? { [monday]: boss.hp }: {}, chapters }))
     return []
   }
   const out: Fx[] = []
+  // Nouveau chapitre (après la promotion) : on ouvre le plus récent, les
+  // autres attendent dans la Collection.
+  if (chapters > data.gameSeen.chapters) {
+    out.push({ kind: 'chapter', index: chapters - 1 })
+    patchSeen((s) => ({ ...s, chapters }))
+  }
   let bosses = data.gameSeen.bosses
   if (boss && !boss.def.sanctuary) {
     const shown = data.gameSeen.bosses[monday] ?? boss.maxHp

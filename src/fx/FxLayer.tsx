@@ -14,6 +14,7 @@ import { BadgesFx, DemotionFx, EloFx, MatchEndFx, PromotionFx, QuestsFx, StageFx
 import type { FxProps } from './timing'
 import { ChestFx } from '../game/ChestFx'
 import { BossFx } from '../game/BossFx'
+import { ChapterFx } from '../game/ChapterFx'
 
 /** Identifiant stable par animation (pour les transitions d'entrée / sortie). */
 const ids = new WeakMap<Fx, number>()
@@ -34,6 +35,7 @@ function Screen({ fx, ...p }: FxProps & { fx: Fx }) {
     case 'weight': return <WeightFx {...p} milestone={fx.milestone} />
     case 'quests': return <QuestsFx {...p} />
     case 'boss': return <BossFx {...p} boss={fx.boss} from={fx.from} hits={fx.hits} />
+    case 'chapter': return <ChapterFx {...p} index={fx.index} />
     case 'chest': return <ChestFx {...p} roll={fx.roll} />
     case 'stage': return <StageFx {...p} stage={fx.stage} />
   }

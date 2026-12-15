@@ -48,6 +48,11 @@
 /* --- Barre latérale ------------------------------------------------------ */
 
 .sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -314,6 +319,7 @@
   .brand > div, .nav-item .grow, .nav-key, .side-rank .grow, .side-link .grow, .side-link .kbd { display: none; }
   .nav-item, .side-link { justify-content: center; padding: 0; }
   .side-rank { justify-content: center; padding: 6px; }
+  .next-reward { display: none; }
   .content { padding: 20px; }
   .topbar { padding: 0 20px; }
   .topbar-meta { display: none; }

@@ -1,7 +1,7 @@
 /**
  * Arétè — cadre de l'application Mac.
  *
- * Barre latérale (onglets 1 à 7) | barre du haut (saison, série, LANCER)
+ * Barre latérale (onglets 1 à 8) | barre du haut (saison, série, LANCER)
  * + écran de l'onglet actif. Par-dessus : match en cours (plein écran),
  * fenêtres (⌘K, pesée, réglages…), animations de récompense, notifications.
  */
@@ -28,6 +28,8 @@ import { Planning } from './screens/Planning'
 import { ExerciseModal, LobbyModal, Play } from './screens/Play'
 import { ReviewModal, SettingsModal } from './screens/Settings'
 import { BadgeModal, Trophies } from './screens/Trophies'
+import { Collection } from './screens/Collection'
+import { sound } from './lib/feedback'
 
 const SCREENS: Record<Tab, () => React.JSX.Element> = {
   home: Home,
@@ -37,7 +39,11 @@ const SCREENS: Record<Tab, () => React.JSX.Element> = {
   balance: Balance,
   career: Career,
   trophies: Trophies,
+  collection: Collection,
 }
+
+const PAGE_FROM = 'polygon(-5% -5%, -5% -5%, -25% 105%, -5% 105%)'
+const PAGE_TO = 'polygon(-5% -5%, 125% -5%, 105% 105%, -5% 105%)'
 
 export default function App() {
   const hydrated = useStore((s) => s.hydrated)
@@ -93,10 +99,14 @@ export default function App() {
               <AnimatePresence mode="wait">
                 <motion.div
                   key={tab}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, transition: { duration: 0.12 } }}
-                  transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
+                  className="page-turn"
+                  // Page de manga qui se tourne : la nouvelle page se révèle en
+                  // biais, de gauche à droite (simple fondu en mouvement réduit).
+                  initial={reduced ? { opacity: 0 } : { clipPath: PAGE_FROM, opacity: 1 }}
+                  animate={reduced ? { opacity: 1 } : { clipPath: PAGE_TO, opacity: 1, transitionEnd: { clipPath: 'none' } }}
+                  exit={{ opacity: 0, transition: { duration: 0.1 } }}
+                  transition={{ duration: reduced ? 0.15 : 0.42, ease: [0.65, 0, 0.25, 1] }}
+                  onAnimationStart={() => !reduced && sound.page()}
                 >
                   <Screen />
                 </motion.div>

@@ -8,9 +8,9 @@ import { create } from 'zustand'
 import type { WorkoutResult } from '../core/actions'
 import type { EloFrame } from '../core/elo'
 
-/** Onglets de la barre latérale, dans l'ordre des raccourcis 1 à 7. */
-export type Tab = 'home' | 'play' | 'planning' | 'body' | 'balance' | 'career' | 'trophies'
-export const TAB_ORDER: Tab[] = ['home', 'play', 'planning', 'body', 'balance', 'career', 'trophies']
+/** Onglets de la barre latérale, dans l'ordre des raccourcis 1 à 8. */
+export type Tab = 'home' | 'play' | 'planning' | 'body' | 'balance' | 'career' | 'trophies' | 'collection'
+export const TAB_ORDER: Tab[] = ['home', 'play', 'planning', 'body', 'balance', 'career', 'trophies', 'collection']
 
 export type ModalId =
   | { id: 'lobby' }

@@ -12,6 +12,7 @@ export const TABS: Record<Tab, { label: string; icon: IconName }> = {
   balance: { label: 'Équilibre', icon: 'handstand' },
   career: { label: 'Carrière', icon: 'chart' },
   trophies: { label: 'Trophées', icon: 'trophy' },
+  collection: { label: 'Collection', icon: 'chest' },
 }
 
 /** ⌘ sur Mac, Ctrl ailleurs (affichage des raccourcis). */

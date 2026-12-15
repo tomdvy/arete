@@ -17,6 +17,7 @@ import { Icon, type IconName } from './Icon'
 import { Button, IconButton, Kbd, Modal } from './kit'
 import { modeLabel } from './game'
 import { MOD, TABS } from './nav'
+import { NextReward } from '../game/NextReward'
 
 // ---------------------------------------------------------------------------
 // Barre latérale
@@ -59,6 +60,7 @@ export function Sidebar() {
         })}
       </div>
 
+      <NextReward />
       <button className="side-rank" onClick={() => setTab('career')} aria-label={`Rang ${elo.tier.label}, ${elo.current.pr} PR`}>
         <Emblem tier={elo.tier} size={46} glow={false} />
         <div className="grow">
